@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Action",
+  "type": "object",
+  "required": [
+    "action_id",
+    "actor_id",
+    "type",
+    "description",
+    "start_time",
+    "interruptibility",
+    "status"
+  ],
+  "properties": {
+    "action_id": {
+      "type": "string"
+    },
+    "actor_id": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "sleep",
+        "eat",
+        "drink",
+        "move",
+        "observe",
+        "talk",
+        "study",
+        "work",
+        "play",
+        "research_web",
+        "use_object",
+        "take_item",
+        "give_item",
+        "wait",
+        "reflect",
+        "custom_task"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "target_place_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "start_time": {
+      "type": "string"
+    },
+    "expected_end_time": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "interruptibility": {
+      "type": "string",
+      "enum": [
+        "interruptible",
+        "soft_locked",
+        "uninterruptible",
+        "critical"
+      ]
+    },
+    "energy_cost": {
+      "type": "number"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "running",
+        "finished",
+        "failed",
+        "cancelled"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

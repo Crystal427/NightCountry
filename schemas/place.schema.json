@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Place",
+  "type": "object",
+  "required": [
+    "place_id",
+    "name",
+    "description",
+    "category",
+    "parent_id",
+    "children",
+    "symbol",
+    "scene_mood",
+    "is_root",
+    "is_leaf",
+    "visible_to_slave",
+    "objects"
+  ],
+  "properties": {
+    "place_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "parent_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "coordinates": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "symbol": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1
+    },
+    "scene_mood": {
+      "type": "string"
+    },
+    "is_root": {
+      "type": "boolean"
+    },
+    "is_leaf": {
+      "type": "boolean"
+    },
+    "visible_to_slave": {
+      "type": "boolean"
+    },
+    "unlock_condition": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "objects": {
+      "type": "object"
+    },
+    "place_metadata": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

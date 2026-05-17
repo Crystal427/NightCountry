@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RelationshipEdge",
+  "type": "object",
+  "required": [
+    "from",
+    "to",
+    "affinity",
+    "trust",
+    "familiarity",
+    "obligation",
+    "rivalry",
+    "respect",
+    "disclosure_level"
+  ],
+  "properties": {
+    "from": {
+      "type": "string"
+    },
+    "to": {
+      "type": "string"
+    },
+    "affinity": {
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "trust": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "familiarity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "obligation": {
+      "type": "number",
+      "minimum": -100,
+      "maximum": 100
+    },
+    "rivalry": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "respect": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "disclosure_level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5
+    },
+    "last_interaction": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "relationship_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

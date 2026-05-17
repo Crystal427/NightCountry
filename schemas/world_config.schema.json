@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WorldConfig",
+  "type": "object",
+  "required": [
+    "version",
+    "world_id",
+    "name",
+    "description",
+    "ascii_map",
+    "places"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "style_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "timezone": {
+      "type": "string"
+    },
+    "ascii_map": {
+      "type": "object",
+      "required": [
+        "rows",
+        "legend"
+      ],
+      "properties": {
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "legend": {
+          "type": "object"
+        }
+      }
+    },
+    "places": {
+      "type": "array",
+      "items": {
+        "$ref": "place.schema.json"
+      }
+    },
+    "public_calendar": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "initial_conflicts": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "visibility_policy": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

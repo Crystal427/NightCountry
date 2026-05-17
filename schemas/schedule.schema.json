@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DailyScheduleBlock",
+  "type": "object",
+  "required": [
+    "time",
+    "is_empty",
+    "task_name",
+    "task_description",
+    "payload",
+    "sub_task",
+    "is_finish"
+  ],
+  "properties": {
+    "time": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 23
+    },
+    "is_empty": {
+      "type": "boolean"
+    },
+    "task_name": {
+      "type": "string"
+    },
+    "task_description": {
+      "type": "string"
+    },
+    "payload": {
+      "type": "object"
+    },
+    "sub_task": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "is_finish": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": true
+}

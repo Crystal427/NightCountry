@@ -1,0 +1,71 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MemoryNode",
+  "type": "object",
+  "required": [
+    "memory_id",
+    "owner_id",
+    "visibility",
+    "type",
+    "summary",
+    "importance",
+    "created_at",
+    "tags"
+  ],
+  "properties": {
+    "memory_id": {
+      "type": "string"
+    },
+    "owner_id": {
+      "type": "string"
+    },
+    "visibility": {
+      "type": "string",
+      "enum": [
+        "public",
+        "shared",
+        "private",
+        "master_only",
+        "system"
+      ]
+    },
+    "type": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "importance": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "emotional_valence": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1
+    },
+    "created_at": {
+      "type": "string"
+    },
+    "last_accessed_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": true
+}

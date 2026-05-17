@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "project_id": "agent_world_anime_codex_v2",
+  "default_world_id": "world.starlantern_town",
+  "timezone": "Asia/Tokyo",
+  "sim_start_time": "2026-05-08T07:00:00+09:00",
+  "tick_minutes": 15,
+  "agent_wait_minutes": {
+    "min": 5,
+    "max": 30,
+    "default": 15
+  },
+  "llm": {
+    "mode": "mock",
+    "adapter": "mock_adapter",
+    "budget": {
+      "max_calls_per_tick": 4,
+      "max_context_tokens": 12000
+    }
+  },
+  "paths": {
+    "world": "configs/world.starlantern_town.json",
+    "npc_roster": "configs/npc_roster.anime24.json",
+    "social_graph": "configs/social_graph.seed.json",
+    "events": "configs/event_templates.anime.json",
+    "items": "configs/item_catalog.seed.json",
+    "prompt_registry": "configs/prompt_registry.json",
+    "memory_root": "runtime_data/memory",
+    "audit_root": "runtime_data/audit"
+  },
+  "safety": {
+    "original_anime_style_only": true,
+    "no_existing_ip_characters": true,
+    "minor_safe_romance_policy": "friendship_first_no_sexual_content",
+    "master_slave_permission_isolation": true
+  },
+  "stop_commands": [
+    "/stop_agent",
+    "/pause_world",
+    "/shutdown_world"
+  ]
+}

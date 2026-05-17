@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "NPCRoster",
+  "type": "object",
+  "required": [
+    "version",
+    "world_id",
+    "default_n",
+    "npc_generation_policy",
+    "npcs"
+  ],
+  "properties": {
+    "version": {
+      "type": "string"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "default_n": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "npc_generation_policy": {
+      "type": "object"
+    },
+    "npcs": {
+      "type": "array",
+      "items": {
+        "$ref": "npc.schema.json"
+      }
+    }
+  },
+  "additionalProperties": true
+}

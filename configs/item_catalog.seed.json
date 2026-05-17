@@ -1,0 +1,102 @@
+{
+  "version": "2.0.0",
+  "world_id": "world.starlantern_town",
+  "items": [
+    {
+      "item_id": "item.student_notebook",
+      "name": "学生笔记本",
+      "description": "可以记录星灯町的见闻。",
+      "weight": 0.2,
+      "quantity": 1,
+      "stackable": false,
+      "metadata": {
+        "tags": [
+          "note",
+          "starter"
+        ]
+      }
+    },
+    {
+      "item_id": "item.old_station_ticket",
+      "name": "褪色的车票",
+      "description": "日期模糊，只能看见星灯町的站名。",
+      "weight": 0.01,
+      "quantity": 1,
+      "stackable": false,
+      "metadata": {
+        "tags": [
+          "clue",
+          "lighthouse",
+          "memory"
+        ]
+      }
+    },
+    {
+      "item_id": "item.star_shell",
+      "name": "星砂贝壳",
+      "description": "海滩上闪着星点的贝壳碎片。",
+      "weight": 0.02,
+      "quantity": 1,
+      "stackable": true,
+      "metadata": {
+        "tags": [
+          "gift",
+          "collectible"
+        ]
+      }
+    },
+    {
+      "item_id": "item.canned_coffee",
+      "name": "罐装咖啡",
+      "description": "商店街自动贩卖机热卖款。",
+      "weight": 0.25,
+      "quantity": 1,
+      "stackable": true,
+      "metadata": {
+        "tags": [
+          "drink"
+        ],
+        "hydration_restore": 18,
+        "energy_restore": 5
+      }
+    },
+    {
+      "item_id": "item.festival_lantern",
+      "name": "星灯祭纸灯笼",
+      "description": "未完成的纸灯笼，需要装饰。",
+      "weight": 0.1,
+      "quantity": 1,
+      "stackable": true,
+      "metadata": {
+        "tags": [
+          "festival",
+          "craft"
+        ]
+      }
+    },
+    {
+      "item_id": "item.archive_keycard",
+      "name": "旧档案室临时门卡",
+      "description": "图书馆员发放的临时门卡。",
+      "weight": 0.03,
+      "quantity": 1,
+      "stackable": false,
+      "metadata": {
+        "tags": [
+          "key",
+          "library"
+        ],
+        "unlocks": [
+          "place.library.archive_room"
+        ]
+      }
+    }
+  ],
+  "starting_inventory": [
+    {
+      "actor_id": "slave.main",
+      "item_id": "item.student_notebook",
+      "quantity": 1
+    }
+  ]
+}

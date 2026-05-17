@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EventTemplate",
+  "type": "object",
+  "required": [
+    "event_id",
+    "name",
+    "category",
+    "trigger",
+    "visible_to_slave",
+    "summary",
+    "effects"
+  ],
+  "properties": {
+    "event_id": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "trigger": {
+      "type": "object"
+    },
+    "visible_to_slave": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string"
+    },
+    "effects": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}

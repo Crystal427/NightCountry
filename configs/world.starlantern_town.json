@@ -1,0 +1,1478 @@
+{
+  "version": "2.0.0",
+  "world_id": "world.starlantern_town",
+  "name": "星灯町 / Starlit Lantern Town",
+  "description": "原创二次元动漫风格的 21 世纪海边小镇，日常生活与旧灯塔轻谜团并存。",
+  "style_tags": [
+    "anime-inspired",
+    "slice_of_life",
+    "school",
+    "seaside_town",
+    "soft_mystery",
+    "modern_day"
+  ],
+  "timezone": "Asia/Tokyo",
+  "ascii_map": {
+    "coordinate_system": "row_letter_col_index",
+    "rows": [
+      "^^^^^^^^^^^^O^^^^^^^^^^^^^^^",
+      "^^R:::::^^?^^^^^^^^^^^^^^^^^",
+      "^^:::L##::::::E:^^^^^^^^^^^^",
+      "HHH:....T...M.HH............",
+      "HHH:.C..P.$.A.HH............",
+      "::::............::::::::::::",
+      "==S==..KKK..+.Y:::::::::::::",
+      "~~BBB..KKK........::::::::::",
+      "~~~~BB.....FFF::::^^^^^^^^^^",
+      "~~~~~BB::::FFF::^^^^^^^^^^^^",
+      "~~~~~~BBi:::^^^^^^^^^^^^^^^^",
+      "~~~~~~~B?::^^^^^^^^^^^^^^^^^"
+    ],
+    "legend": {
+      ".": "walkable road/plaza",
+      "#": "building/wall",
+      "~": "sea/water",
+      "^": "hill/forest",
+      "=": "rail/bridge",
+      ":": "small path/alley",
+      "+": "clinic",
+      "$": "shop/konbini",
+      "@": "SlaveAgent overlay",
+      "N": "full_persona NPC overlay",
+      "n": "routine NPC overlay",
+      "c": "static_chatbot overlay",
+      "S": "station",
+      "K": "school",
+      "L": "library",
+      "T": "town hall",
+      "C": "cafe",
+      "R": "shrine",
+      "P": "park/plaza",
+      "M": "makerspace",
+      "A": "arcade",
+      "B": "beach/seawall",
+      "O": "observatory",
+      "H": "residential",
+      "Y": "bathhouse",
+      "F": "farm",
+      "E": "energy hub",
+      "?": "hidden/unknown",
+      "*": "event hotspot",
+      "!": "quest hotspot",
+      "i": "inspectable object"
+    }
+  },
+  "places": [
+    {
+      "place_id": "place.town_root",
+      "name": "星灯町",
+      "description": "海边与丘陵之间的 21 世纪小镇。",
+      "category": "root",
+      "parent_id": null,
+      "children": [
+        "place.district.north_hill",
+        "place.district.central",
+        "place.district.school",
+        "place.district.seaside",
+        "place.district.residential",
+        "place.district.greenbelt"
+      ],
+      "coordinates": null,
+      "symbol": ".",
+      "scene_mood": "mixed",
+      "is_root": true,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {},
+      "place_metadata": {
+        "anime_tone": "日常与轻谜团并存"
+      }
+    },
+    {
+      "place_id": "place.district.north_hill",
+      "name": "北丘区",
+      "description": "神社、天文台与封存仓库所在的丘陵区。",
+      "category": "district",
+      "parent_id": "place.town_root",
+      "children": [
+        "place.shrine",
+        "place.observatory",
+        "place.hidden.archive_gate"
+      ],
+      "coordinates": "B02",
+      "symbol": "^",
+      "scene_mood": "quiet",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {},
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.district.central",
+      "name": "中央区",
+      "description": "车站、商店街和公共设施聚集的区域。",
+      "category": "district",
+      "parent_id": "place.town_root",
+      "children": [
+        "place.station",
+        "place.shopping_street",
+        "place.cafe",
+        "place.library",
+        "place.town_hall",
+        "place.makerspace",
+        "place.arcade",
+        "place.clinic",
+        "place.bathhouse"
+      ],
+      "coordinates": "E08",
+      "symbol": ".",
+      "scene_mood": "public_busy",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {},
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.district.school",
+      "name": "星灯学园区",
+      "description": "星灯学园与社团楼。",
+      "category": "district",
+      "parent_id": "place.town_root",
+      "children": [
+        "place.school.main_gate",
+        "place.school.classroom_2b",
+        "place.school.club_building",
+        "place.school.rooftop",
+        "place.school.courtyard"
+      ],
+      "coordinates": "G14",
+      "symbol": "K",
+      "scene_mood": "energetic",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {},
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.district.seaside",
+      "name": "海滨区",
+      "description": "海滩、海堤、旧灯塔与渡船码头。",
+      "category": "district",
+      "parent_id": "place.town_root",
+      "children": [
+        "place.beach",
+        "place.seawall",
+        "place.old_lighthouse",
+        "place.ferry_pier"
+      ],
+      "coordinates": "H04",
+      "symbol": "B",
+      "scene_mood": "liminal",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {},
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.district.residential",
+      "name": "住宅区",
+      "description": "安静的住宅街与社区公告栏。",
+      "category": "district",
+      "parent_id": "place.town_root",
+      "children": [
+        "place.player_home",
+        "place.player_home.room",
+        "place.aoi_home",
+        "place.community_board"
+      ],
+      "coordinates": "D00",
+      "symbol": "H",
+      "scene_mood": "warm",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {},
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.district.greenbelt",
+      "name": "绿带区",
+      "description": "花田、湿地与微电网设施。",
+      "category": "district",
+      "parent_id": "place.town_root",
+      "children": [
+        "place.flower_farm",
+        "place.microgrid",
+        "place.wetland"
+      ],
+      "coordinates": "I22",
+      "symbol": "F",
+      "scene_mood": "quiet",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {},
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.player_home",
+      "name": "主角家",
+      "description": "住宅区边缘的小屋，窗外能看到通往车站的小路。",
+      "category": "home",
+      "parent_id": "place.district.residential",
+      "children": [
+        "place.player_home.room"
+      ],
+      "coordinates": "D00",
+      "symbol": "H",
+      "scene_mood": "warm",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.player_home.desk": {
+          "object_id": "obj.player_home.desk",
+          "name": "书桌",
+          "object_description": "摆着笔记本、旧地图和一盏小台灯。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.use_object",
+            "memory.write_candidate"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "home",
+              "note"
+            ]
+          }
+        },
+        "obj.player_home.bed": {
+          "object_id": "obj.player_home.bed",
+          "name": "床",
+          "object_description": "适合休息和睡眠。",
+          "interactive_history": [],
+          "linked_tools": [
+            "state.sleep",
+            "state.rest"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "rest"
+            ]
+          }
+        }
+      },
+      "place_metadata": {
+        "ambient_lines": [
+          "窗帘边缘透进一线海边的晨光。"
+        ]
+      }
+    },
+    {
+      "place_id": "place.player_home.room",
+      "name": "主角房间",
+      "description": "主角在星灯町的房间。",
+      "category": "room",
+      "parent_id": "place.player_home",
+      "children": [],
+      "coordinates": "D00",
+      "symbol": "H",
+      "scene_mood": "warm",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.player_room.backpack_hook": {
+          "object_id": "obj.player_room.backpack_hook",
+          "name": "背包挂钩",
+          "object_description": "可以整理背包。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.use_object"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "inventory"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.station",
+      "name": "星灯车站",
+      "description": "小镇唯一的电车站，早晚会有学生和上班族聚集。",
+      "category": "transport",
+      "parent_id": "place.district.central",
+      "children": [],
+      "coordinates": "G04",
+      "symbol": "S",
+      "scene_mood": "liminal",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.station.timetable": {
+          "object_id": "obj.station.timetable",
+          "name": "电子时刻表",
+          "object_description": "显示本地线与电动巴士接驳时间。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.read_notice"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "transport"
+            ]
+          }
+        },
+        "obj.station.lost_box": {
+          "object_id": "obj.station.lost_box",
+          "name": "失物箱",
+          "object_description": "站务员保管的透明失物箱。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect",
+            "task.find_lost_item"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "lost_item",
+              "quest"
+            ]
+          }
+        }
+      },
+      "place_metadata": {
+        "ambient_lines": [
+          "进站铃声短促地响起，海风吹动站台边的广告旗。"
+        ]
+      }
+    },
+    {
+      "place_id": "place.shopping_street",
+      "name": "星灯商店街",
+      "description": "老式拱廊与新开的快闪店并存。",
+      "category": "commerce",
+      "parent_id": "place.district.central",
+      "children": [],
+      "coordinates": "E20",
+      "symbol": "$",
+      "scene_mood": "public_busy",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.shopping.vending_machine": {
+          "object_id": "obj.shopping.vending_machine",
+          "name": "自动贩卖机",
+          "object_description": "贩售汽水、茶和能量饮料。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.use_object",
+            "state.drink"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "drink",
+              "shop"
+            ]
+          }
+        },
+        "obj.shopping.festival_poster": {
+          "object_id": "obj.shopping.festival_poster",
+          "name": "星灯祭海报",
+          "object_description": "写着志愿者招募和摊位报名截止日期。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.read_notice",
+            "task.accept_quest"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "festival",
+              "quest"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.cafe",
+      "name": "雨音咖啡馆",
+      "description": "商店街角落的咖啡馆，雨天客人尤其多。",
+      "category": "third_place",
+      "parent_id": "place.district.central",
+      "children": [],
+      "coordinates": "E10",
+      "symbol": "C",
+      "scene_mood": "warm",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.cafe.notice_board": {
+          "object_id": "obj.cafe.notice_board",
+          "name": "留言板",
+          "object_description": "贴着社团招募、寻物启事和祭典志愿者表格。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.read_notice",
+            "task.accept_quest"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "quest_board",
+              "rumor_source"
+            ]
+          }
+        },
+        "obj.cafe.window_seat": {
+          "object_id": "obj.cafe.window_seat",
+          "name": "靠窗座位",
+          "object_description": "适合安静谈话。",
+          "interactive_history": [],
+          "linked_tools": [
+            "social.talk",
+            "state.rest"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "quiet_talk"
+            ]
+          }
+        }
+      },
+      "place_metadata": {
+        "ambient_lines": [
+          "杯壁上的水汽把窗外霓虹晕成柔软的颜色。"
+        ]
+      }
+    },
+    {
+      "place_id": "place.library",
+      "name": "星灯图书馆",
+      "description": "安静的公共图书馆，地下有旧档案室。",
+      "category": "knowledge",
+      "parent_id": "place.district.central",
+      "children": [
+        "place.library.archive_room"
+      ],
+      "coordinates": "C08",
+      "symbol": "L",
+      "scene_mood": "quiet",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.library.catalog": {
+          "object_id": "obj.library.catalog",
+          "name": "检索终端",
+          "object_description": "可以查询旧报纸、地方志和馆藏。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.use_object",
+            "memory.recall"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "research"
+            ]
+          }
+        },
+        "obj.library.old_photo_exhibit": {
+          "object_id": "obj.library.old_photo_exhibit",
+          "name": "旧照片展板",
+          "object_description": "展示几十年前星灯祭和旧灯塔的照片。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "lighthouse",
+              "clue"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.library.archive_room",
+      "name": "旧档案室",
+      "description": "地下旧档案室，雨天容易漏水。",
+      "category": "knowledge_hidden",
+      "parent_id": "place.library",
+      "children": [],
+      "coordinates": "C08",
+      "symbol": "?",
+      "scene_mood": "quiet",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": false,
+      "unlock_condition": {
+        "required_flags": [
+          "flag.library_archive_access"
+        ]
+      },
+      "objects": {
+        "obj.archive.letter_box": {
+          "object_id": "obj.archive.letter_box",
+          "name": "未寄出的信箱",
+          "object_description": "一箱没有寄出的旧信。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect",
+            "memory.write_candidate"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": false,
+          "obj_metadata": {
+            "tags": [
+              "secret",
+              "letters",
+              "lighthouse"
+            ]
+          }
+        }
+      },
+      "place_metadata": {
+        "hidden_reason": "需要图书馆员许可或雨天档案事件。"
+      }
+    },
+    {
+      "place_id": "place.town_hall",
+      "name": "星灯镇厅",
+      "description": "处理预算、公共设施和祭典许可的镇厅。",
+      "category": "government",
+      "parent_id": "place.district.central",
+      "children": [],
+      "coordinates": "D16",
+      "symbol": "T",
+      "scene_mood": "formal",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.town_hall.bulletin": {
+          "object_id": "obj.town_hall.bulletin",
+          "name": "镇厅公告板",
+          "object_description": "贴着旧灯塔拆除讨论会公告。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.read_notice"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "public_policy",
+              "lighthouse"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.makerspace",
+      "name": "星灯创客空间",
+      "description": "学生和居民一起使用的修理与创作空间。",
+      "category": "workshop",
+      "parent_id": "place.district.central",
+      "children": [],
+      "coordinates": "D24",
+      "symbol": "M",
+      "scene_mood": "energetic",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.makerspace.tool_wall": {
+          "object_id": "obj.makerspace.tool_wall",
+          "name": "工具墙",
+          "object_description": "挂着焊台、螺丝刀和备用传感器。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.use_object",
+            "task.repair_object"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "repair",
+              "maker"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.arcade",
+      "name": "七色游戏厅",
+      "description": "放学后很热闹的复古游戏厅。",
+      "category": "entertainment",
+      "parent_id": "place.district.central",
+      "children": [],
+      "coordinates": "E24",
+      "symbol": "A",
+      "scene_mood": "playful",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.arcade.rhythm_game": {
+          "object_id": "obj.arcade.rhythm_game",
+          "name": "节奏游戏机",
+          "object_description": "榜首名字是 Kei。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.use_object"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "game",
+              "rivalry"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.clinic",
+      "name": "川濑诊所",
+      "description": "小镇诊所，兼任健康咨询和社区避雨点。",
+      "category": "health",
+      "parent_id": "place.district.central",
+      "children": [],
+      "coordinates": "G24",
+      "symbol": "+",
+      "scene_mood": "quiet",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.clinic.water_dispenser": {
+          "object_id": "obj.clinic.water_dispenser",
+          "name": "饮水机",
+          "object_description": "可以补充饮水。",
+          "interactive_history": [],
+          "linked_tools": [
+            "state.drink"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "drink"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.bathhouse",
+      "name": "月汤",
+      "description": "仍在营业的公共澡堂，是长辈们交换消息的地方。",
+      "category": "third_place",
+      "parent_id": "place.district.central",
+      "children": [],
+      "coordinates": "G28",
+      "symbol": "Y",
+      "scene_mood": "warm",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.bathhouse.locker": {
+          "object_id": "obj.bathhouse.locker",
+          "name": "旧木柜",
+          "object_description": "木牌钥匙上刻着月亮。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "local_history"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.school.main_gate",
+      "name": "星灯学园校门",
+      "description": "校门口能看到商店街和海的方向。",
+      "category": "school",
+      "parent_id": "place.district.school",
+      "children": [],
+      "coordinates": "G14",
+      "symbol": "K",
+      "scene_mood": "public_busy",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.school.notice_board": {
+          "object_id": "obj.school.notice_board",
+          "name": "校内公告栏",
+          "object_description": "社团活动、学生会通知和寻物启事。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.read_notice",
+            "task.accept_quest"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "school",
+              "quest"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.school.classroom_2b",
+      "name": "2-B 教室",
+      "description": "放学后阳光会斜斜照进来的普通教室。",
+      "category": "school_room",
+      "parent_id": "place.district.school",
+      "children": [],
+      "coordinates": "H14",
+      "symbol": "K",
+      "scene_mood": "ordinary",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.classroom.blackboard": {
+          "object_id": "obj.classroom.blackboard",
+          "name": "黑板",
+          "object_description": "角落写着星灯祭倒计时。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "school",
+              "festival"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.school.club_building",
+      "name": "社团楼",
+      "description": "放学后最吵闹的地方。",
+      "category": "school_club",
+      "parent_id": "place.district.school",
+      "children": [],
+      "coordinates": "H16",
+      "symbol": "K",
+      "scene_mood": "energetic",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.club.storage": {
+          "object_id": "obj.club.storage",
+          "name": "社团仓库",
+          "object_description": "堆着祭典用灯笼和旧器材。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect",
+            "task.club_room_cleanup"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "festival",
+              "storage"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.school.rooftop",
+      "name": "学园天台",
+      "description": "能看见海与旧灯塔的天台，适合重要谈话。",
+      "category": "school_rooftop",
+      "parent_id": "place.district.school",
+      "children": [],
+      "coordinates": "H18",
+      "symbol": "K",
+      "scene_mood": "liminal",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": {
+        "required_flags": [
+          "flag.school_rooftop_unlocked"
+        ]
+      },
+      "objects": {
+        "obj.rooftop.fence": {
+          "object_id": "obj.rooftop.fence",
+          "name": "天台围栏",
+          "object_description": "从这里能看到旧灯塔。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "view",
+              "lighthouse"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.school.courtyard",
+      "name": "学园中庭",
+      "description": "午休时学生会坐在树荫下吃便当。",
+      "category": "school",
+      "parent_id": "place.district.school",
+      "children": [],
+      "coordinates": "H12",
+      "symbol": "K",
+      "scene_mood": "warm",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.courtyard.bench": {
+          "object_id": "obj.courtyard.bench",
+          "name": "中庭长椅",
+          "object_description": "适合短暂休息。",
+          "interactive_history": [],
+          "linked_tools": [
+            "state.rest",
+            "social.talk"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "rest",
+              "talk"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.shrine",
+      "name": "白羽神社",
+      "description": "北丘上的小神社，星灯祭的传统仪式在这里开始。",
+      "category": "shrine",
+      "parent_id": "place.district.north_hill",
+      "children": [],
+      "coordinates": "B04",
+      "symbol": "R",
+      "scene_mood": "quiet",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.shrine.ema_board": {
+          "object_id": "obj.shrine.ema_board",
+          "name": "绘马架",
+          "object_description": "挂着居民写下的愿望。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "wish",
+              "festival"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.observatory",
+      "name": "北丘天文台",
+      "description": "小型公共天文台，夜晚可看见海上的灯。",
+      "category": "science",
+      "parent_id": "place.district.north_hill",
+      "children": [],
+      "coordinates": "A12",
+      "symbol": "O",
+      "scene_mood": "liminal",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.observatory.telescope": {
+          "object_id": "obj.observatory.telescope",
+          "name": "公共望远镜",
+          "object_description": "能观察星空和海面灯光。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.use_object"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "stars",
+              "lighthouse"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.hidden.archive_gate",
+      "name": "山丘封存仓库入口",
+      "description": "被树影遮住的旧仓库入口。",
+      "category": "hidden",
+      "parent_id": "place.district.north_hill",
+      "children": [],
+      "coordinates": "B20",
+      "symbol": "?",
+      "scene_mood": "tense",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": false,
+      "unlock_condition": {
+        "required_flags": [
+          "flag.archive_gate_hint"
+        ]
+      },
+      "objects": {
+        "obj.archive_gate.lock": {
+          "object_id": "obj.archive_gate.lock",
+          "name": "生锈的电子锁",
+          "object_description": "似乎还连接着微电网。",
+          "interactive_history": [],
+          "linked_tools": [
+            "task.repair_object",
+            "world.inspect"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": false,
+          "obj_metadata": {
+            "tags": [
+              "hidden",
+              "lock"
+            ]
+          }
+        }
+      },
+      "place_metadata": {
+        "master_lore": "记忆归档装置的维护入口之一。"
+      }
+    },
+    {
+      "place_id": "place.beach",
+      "name": "星砂海滩",
+      "description": "细沙里会闪着星点般的贝壳碎片。",
+      "category": "seaside",
+      "parent_id": "place.district.seaside",
+      "children": [],
+      "coordinates": "H04",
+      "symbol": "B",
+      "scene_mood": "liminal",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.beach.shells": {
+          "object_id": "obj.beach.shells",
+          "name": "星砂贝壳",
+          "object_description": "可以捡起作纪念。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.take"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "collectible"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.seawall",
+      "name": "星灯海堤",
+      "description": "黄昏时最适合散步的地方，能远远看见旧灯塔。",
+      "category": "seaside",
+      "parent_id": "place.district.seaside",
+      "children": [],
+      "coordinates": "K16",
+      "symbol": "i",
+      "scene_mood": "liminal",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.seawall.old_sign": {
+          "object_id": "obj.seawall.old_sign",
+          "name": "旧告示牌",
+          "object_description": "字迹褪色，仍能看到旧灯塔的安全警告。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "lighthouse",
+              "clue"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.old_lighthouse",
+      "name": "旧灯塔",
+      "description": "海堤尽头废弃的旧灯塔，夜里偶尔会亮起星色光。",
+      "category": "hidden_mystery",
+      "parent_id": "place.district.seaside",
+      "children": [
+        "place.old_lighthouse.base_room"
+      ],
+      "coordinates": "L16",
+      "symbol": "?",
+      "scene_mood": "tense",
+      "is_root": false,
+      "is_leaf": false,
+      "visible_to_slave": false,
+      "unlock_condition": {
+        "required_flags": [
+          "flag.old_lighthouse_visible"
+        ]
+      },
+      "objects": {
+        "obj.lighthouse.door": {
+          "object_id": "obj.lighthouse.door",
+          "name": "旧灯塔铁门",
+          "object_description": "锁孔里有新近使用过的痕迹。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect",
+            "task.repair_object"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": false,
+          "obj_metadata": {
+            "tags": [
+              "lighthouse",
+              "main_mystery"
+            ]
+          }
+        }
+      },
+      "place_metadata": {
+        "master_lore": "灯塔地下连接记忆归档装置。"
+      }
+    },
+    {
+      "place_id": "place.old_lighthouse.base_room",
+      "name": "旧灯塔底层机房",
+      "description": "堆满旧电缆和潮湿机器的底层房间。",
+      "category": "hidden_room",
+      "parent_id": "place.old_lighthouse",
+      "children": [],
+      "coordinates": "L16",
+      "symbol": "?",
+      "scene_mood": "tense",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": false,
+      "unlock_condition": {
+        "required_flags": [
+          "flag.lighthouse_door_open"
+        ]
+      },
+      "objects": {
+        "obj.lighthouse.memory_console": {
+          "object_id": "obj.lighthouse.memory_console",
+          "name": "故障的记忆终端",
+          "object_description": "屏幕偶尔闪过旧照片般的残影。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect",
+            "task.repair_object"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": false,
+          "obj_metadata": {
+            "tags": [
+              "memory_device",
+              "main_mystery"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.ferry_pier",
+      "name": "渡船码头",
+      "description": "通往外岛的旧码头，现在只有周末有船。",
+      "category": "transport",
+      "parent_id": "place.district.seaside",
+      "children": [],
+      "coordinates": "J12",
+      "symbol": "B",
+      "scene_mood": "liminal",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.pier.notice": {
+          "object_id": "obj.pier.notice",
+          "name": "渡船公告",
+          "object_description": "写着周末临时航班。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.read_notice"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "transport"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.aoi_home",
+      "name": "青井家",
+      "description": "学生会长青井家的住宅。",
+      "category": "home",
+      "parent_id": "place.district.residential",
+      "children": [],
+      "coordinates": "D02",
+      "symbol": "H",
+      "scene_mood": "warm",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": false,
+      "unlock_condition": {
+        "required_relationship": {
+          "npc.aoi": {
+            "trust": 45
+          }
+        }
+      },
+      "objects": {},
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.community_board",
+      "name": "社区公告栏",
+      "description": "住宅区共用公告栏，常贴着寻物启事。",
+      "category": "community",
+      "parent_id": "place.district.residential",
+      "children": [],
+      "coordinates": "F02",
+      "symbol": ":",
+      "scene_mood": "public_busy",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.community.board": {
+          "object_id": "obj.community.board",
+          "name": "社区公告栏",
+          "object_description": "有旧灯塔讨论会和迷路猫启事。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.read_notice",
+            "task.accept_quest"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "quest",
+              "community"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.flower_farm",
+      "name": "风见花田",
+      "description": "镇外的花田，祭典灯笼会用这里的干花装饰。",
+      "category": "farm",
+      "parent_id": "place.district.greenbelt",
+      "children": [],
+      "coordinates": "I22",
+      "symbol": "F",
+      "scene_mood": "warm",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.farm.flower_crates": {
+          "object_id": "obj.farm.flower_crates",
+          "name": "花箱",
+          "object_description": "装着准备送往商店街的干花。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect",
+            "task.prepare_festival_booth"
+          ],
+          "can_be_modified": true,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "festival",
+              "farm"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.microgrid",
+      "name": "星灯微电网",
+      "description": "小镇新能源设施，旧灯塔也曾接入过这里。",
+      "category": "infrastructure",
+      "parent_id": "place.district.greenbelt",
+      "children": [],
+      "coordinates": "C24",
+      "symbol": "E",
+      "scene_mood": "technical",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.microgrid.panel": {
+          "object_id": "obj.microgrid.panel",
+          "name": "微电网控制面板",
+          "object_description": "显示部分老线路仍有异常回流。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.inspect",
+            "task.repair_object"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "energy",
+              "lighthouse"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    },
+    {
+      "place_id": "place.wetland",
+      "name": "观鸟湿地",
+      "description": "安静的木道穿过芦苇，是摄影社常来的地方。",
+      "category": "nature",
+      "parent_id": "place.district.greenbelt",
+      "children": [],
+      "coordinates": "J24",
+      "symbol": "^",
+      "scene_mood": "quiet",
+      "is_root": false,
+      "is_leaf": true,
+      "visible_to_slave": true,
+      "unlock_condition": null,
+      "objects": {
+        "obj.wetland.viewpoint": {
+          "object_id": "obj.wetland.viewpoint",
+          "name": "观鸟台",
+          "object_description": "可以看见水鸟和远处旧灯塔。",
+          "interactive_history": [],
+          "linked_tools": [
+            "world.use_object"
+          ],
+          "can_be_modified": false,
+          "visible_to_slave": true,
+          "obj_metadata": {
+            "tags": [
+              "photo",
+              "nature"
+            ]
+          }
+        }
+      },
+      "place_metadata": {}
+    }
+  ],
+  "public_calendar": [
+    {
+      "date": "2026-05-08",
+      "title": "星灯祭志愿者招募开始",
+      "tags": [
+        "festival",
+        "public"
+      ]
+    },
+    {
+      "date": "2026-05-10",
+      "title": "旧灯塔拆除说明会",
+      "tags": [
+        "lighthouse",
+        "town_hall"
+      ]
+    },
+    {
+      "date": "2026-05-14",
+      "title": "图书馆旧照片展",
+      "tags": [
+        "library",
+        "lighthouse"
+      ]
+    },
+    {
+      "date": "2026-05-21",
+      "title": "星灯祭前夜布置",
+      "tags": [
+        "festival"
+      ]
+    },
+    {
+      "date": "2026-05-22",
+      "title": "星灯祭",
+      "tags": [
+        "festival",
+        "major_event"
+      ]
+    }
+  ],
+  "initial_conflicts": [
+    {
+      "conflict_id": "conflict.lighthouse_demolition",
+      "type": "value_conflict",
+      "summary": "旧灯塔拆除与保存争议。",
+      "state": "latent",
+      "involved_groups": [
+        "town_hall",
+        "shopping_street",
+        "students",
+        "elders"
+      ]
+    },
+    {
+      "conflict_id": "conflict.student_council_budget",
+      "type": "misunderstanding",
+      "summary": "学生会预算安排被误解为偏袒创客社。",
+      "state": "latent",
+      "involved_actors": [
+        "npc.aoi",
+        "npc.natsuki",
+        "npc.kohaku"
+      ]
+    }
+  ],
+  "visibility_policy": {
+    "default_slave_radius": "current_place_and_neighbors",
+    "hidden_symbol": "?",
+    "filter_master_only": true
+  }
+}

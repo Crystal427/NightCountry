@@ -1,0 +1,12 @@
+{
+  "version": "2.0.0",
+  "prompts": {
+    "master.system": "prompts/master/system.md",
+    "slave.system": "prompts/slave/system.md",
+    "npc.full_persona": "prompts/npc/full_persona.md",
+    "npc.routine": "prompts/npc/routine.md",
+    "world.render_ascii": "prompts/world/render_ascii.md",
+    "social.relationship_update": "prompts/social/relationship_update.md",
+    "memory.reflect": "prompts/memory/reflect.md"
+  }
+}

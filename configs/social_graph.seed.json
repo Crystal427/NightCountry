@@ -1,0 +1,567 @@
+{
+  "version": "2.0.0",
+  "world_id": "world.starlantern_town",
+  "graph_type": "directed_relationship_graph",
+  "nodes_source": "configs/npc_roster.anime24.json plus slave.main",
+  "edge_schema": {
+    "affinity": "-100..100",
+    "trust": "0..100",
+    "familiarity": "0..100",
+    "obligation": "-100..100",
+    "rivalry": "0..100",
+    "respect": "0..100",
+    "disclosure_level": "0..5"
+  },
+  "edges": [
+    {
+      "from": "npc.aoi",
+      "to": "npc.natsuki",
+      "affinity": 5,
+      "trust": 35,
+      "familiarity": 60,
+      "obligation": 0,
+      "rivalry": 28,
+      "respect": 55,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "student_council",
+        "budget_tension"
+      ]
+    },
+    {
+      "from": "npc.natsuki",
+      "to": "npc.aoi",
+      "affinity": 0,
+      "trust": 28,
+      "familiarity": 55,
+      "obligation": 0,
+      "rivalry": 35,
+      "respect": 60,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "maker_club",
+        "budget_tension"
+      ]
+    },
+    {
+      "from": "npc.aoi",
+      "to": "npc.yuna",
+      "affinity": 22,
+      "trust": 45,
+      "familiarity": 62,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 55,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "classmates",
+        "quiet_trust"
+      ]
+    },
+    {
+      "from": "npc.yuna",
+      "to": "npc.aoi",
+      "affinity": 24,
+      "trust": 50,
+      "familiarity": 62,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 58,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "classmates",
+        "quiet_trust"
+      ]
+    },
+    {
+      "from": "npc.riku",
+      "to": "npc.mei",
+      "affinity": 18,
+      "trust": 35,
+      "familiarity": 45,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 30,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "media",
+        "classmates"
+      ]
+    },
+    {
+      "from": "npc.mei",
+      "to": "npc.riku",
+      "affinity": 20,
+      "trust": 32,
+      "familiarity": 48,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 28,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "media",
+        "classmates"
+      ]
+    },
+    {
+      "from": "npc.kohaku",
+      "to": "npc.ren",
+      "affinity": 18,
+      "trust": 30,
+      "familiarity": 42,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 35,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "art_music"
+      ]
+    },
+    {
+      "from": "npc.ren",
+      "to": "npc.kohaku",
+      "affinity": 16,
+      "trust": 34,
+      "familiarity": 40,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 38,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "art_music"
+      ]
+    },
+    {
+      "from": "npc.tsumugi",
+      "to": "npc.ginji",
+      "affinity": 28,
+      "trust": 48,
+      "familiarity": 70,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 45,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "shopping_street"
+      ]
+    },
+    {
+      "from": "npc.ginji",
+      "to": "npc.tsumugi",
+      "affinity": 24,
+      "trust": 45,
+      "familiarity": 72,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 42,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "shopping_street"
+      ]
+    },
+    {
+      "from": "npc.shizune",
+      "to": "npc.yuna",
+      "affinity": 20,
+      "trust": 55,
+      "familiarity": 50,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 60,
+      "disclosure_level": 3,
+      "last_interaction": null,
+      "relationship_tags": [
+        "library"
+      ]
+    },
+    {
+      "from": "npc.yuna",
+      "to": "npc.shizune",
+      "affinity": 22,
+      "trust": 50,
+      "familiarity": 48,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 62,
+      "disclosure_level": 3,
+      "last_interaction": null,
+      "relationship_tags": [
+        "library"
+      ]
+    },
+    {
+      "from": "npc.rin",
+      "to": "npc.tsumugi",
+      "affinity": 18,
+      "trust": 36,
+      "familiarity": 55,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 30,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "delivery",
+        "cafe"
+      ]
+    },
+    {
+      "from": "npc.chika",
+      "to": "npc.nozomi",
+      "affinity": 5,
+      "trust": 32,
+      "familiarity": 45,
+      "obligation": 0,
+      "rivalry": 12,
+      "respect": 48,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "town_hall",
+        "news_tension"
+      ]
+    },
+    {
+      "from": "npc.nozomi",
+      "to": "npc.chika",
+      "affinity": 0,
+      "trust": 28,
+      "familiarity": 45,
+      "obligation": 0,
+      "rivalry": 18,
+      "respect": 50,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "town_hall",
+        "news_tension"
+      ]
+    },
+    {
+      "from": "npc.tooru",
+      "to": "npc.riku",
+      "affinity": 12,
+      "trust": 28,
+      "familiarity": 35,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 25,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "station",
+        "photography"
+      ]
+    },
+    {
+      "from": "npc.iori",
+      "to": "npc.natsuki",
+      "affinity": 8,
+      "trust": 34,
+      "familiarity": 36,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 55,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "technical",
+        "night_observer"
+      ]
+    },
+    {
+      "from": "npc.ena",
+      "to": "npc.akane",
+      "affinity": 20,
+      "trust": 40,
+      "familiarity": 42,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 42,
+      "disclosure_level": 2,
+      "last_interaction": null,
+      "relationship_tags": [
+        "festival",
+        "tradition"
+      ]
+    },
+    {
+      "from": "npc.aoi",
+      "to": "slave.main",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "slave.main",
+      "to": "npc.aoi",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "npc.riku",
+      "to": "slave.main",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "slave.main",
+      "to": "npc.riku",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "npc.mei",
+      "to": "slave.main",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "slave.main",
+      "to": "npc.mei",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "npc.natsuki",
+      "to": "slave.main",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "slave.main",
+      "to": "npc.natsuki",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "npc.yuna",
+      "to": "slave.main",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "slave.main",
+      "to": "npc.yuna",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "npc.kohaku",
+      "to": "slave.main",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "slave.main",
+      "to": "npc.kohaku",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "npc.tsumugi",
+      "to": "slave.main",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "slave.main",
+      "to": "npc.tsumugi",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "npc.shizune",
+      "to": "slave.main",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    },
+    {
+      "from": "slave.main",
+      "to": "npc.shizune",
+      "affinity": 5,
+      "trust": 15,
+      "familiarity": 8,
+      "obligation": 0,
+      "rivalry": 0,
+      "respect": 10,
+      "disclosure_level": 1,
+      "last_interaction": null,
+      "relationship_tags": [
+        "new_acquaintance"
+      ]
+    }
+  ],
+  "bridge_nodes": [
+    "npc.riku",
+    "npc.mei",
+    "npc.tsumugi",
+    "npc.rin",
+    "npc.chika",
+    "npc.tooru"
+  ],
+  "conflict_triangles": [
+    {
+      "id": "triangle.student_council_budget",
+      "actors": [
+        "npc.aoi",
+        "npc.natsuki",
+        "npc.kohaku"
+      ],
+      "topic": "星灯祭预算和自动灯笼系统误会"
+    },
+    {
+      "id": "triangle.lighthouse_public_opinion",
+      "actors": [
+        "npc.nozomi",
+        "npc.ginji",
+        "npc.chika"
+      ],
+      "topic": "旧灯塔拆除报道和民意"
+    }
+  ]
+}

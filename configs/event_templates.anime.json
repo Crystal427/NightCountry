@@ -1,0 +1,153 @@
+{
+  "version": "2.0.0",
+  "world_id": "world.starlantern_town",
+  "event_templates": [
+    {
+      "event_id": "event.festival_volunteer_call",
+      "name": "星灯祭志愿者招募",
+      "category": "public_daily",
+      "trigger": {
+        "date_gte": "2026-05-08",
+        "probability_per_day": 0.35
+      },
+      "visible_to_slave": true,
+      "summary": "学生会和商店街开始招募星灯祭志愿者。",
+      "effects": {
+        "create_tasks": [
+          "prepare_festival_booth"
+        ],
+        "relationship_topic_tags": [
+          "festival",
+          "student_council"
+        ]
+      }
+    },
+    {
+      "event_id": "event.town_app_lighthouse_shadow",
+      "name": "Town App 旧灯塔人影帖",
+      "category": "rumor",
+      "trigger": {
+        "date_gte": "2026-05-09",
+        "probability_per_day": 0.25
+      },
+      "visible_to_slave": true,
+      "summary": "Town App 出现匿名帖子，称旧灯塔夜里有人影。",
+      "effects": {
+        "create_rumor": "rumor.lighthouse_shadow",
+        "unlock_hints": [
+          "flag.old_lighthouse_rumor"
+        ]
+      }
+    },
+    {
+      "event_id": "event.library_rain_leak",
+      "name": "雨天档案室漏水",
+      "category": "quest_event",
+      "trigger": {
+        "weather": "rain",
+        "probability_per_day": 0.4
+      },
+      "visible_to_slave": true,
+      "summary": "图书馆旧档案室漏水，需要帮忙搬运资料。",
+      "effects": {
+        "create_tasks": [
+          "library_archive_rescue"
+        ],
+        "unlock_flags": [
+          "flag.library_archive_access"
+        ]
+      }
+    },
+    {
+      "event_id": "event.microgrid_glitch",
+      "name": "微电网异常回流",
+      "category": "technical_mystery",
+      "trigger": {
+        "date_gte": "2026-05-10",
+        "probability_per_day": 0.18
+      },
+      "visible_to_slave": false,
+      "summary": "微电网记录到旧灯塔方向的异常回流。",
+      "effects": {
+        "master_alert": true,
+        "possible_unlock_flags": [
+          "flag.archive_gate_hint"
+        ]
+      }
+    },
+    {
+      "event_id": "event.rain_shelter_bond",
+      "name": "雨天避雨羁绊事件",
+      "category": "bond_event",
+      "trigger": {
+        "weather": "rain",
+        "relationship_min": {
+          "familiarity": 25,
+          "trust": 20
+        },
+        "probability_per_day": 0.2
+      },
+      "visible_to_slave": true,
+      "summary": "突如其来的雨让两名角色在同一屋檐下避雨。",
+      "effects": {
+        "relationship_delta": {
+          "affinity": 4,
+          "familiarity": 5
+        },
+        "memory_importance": 0.65
+      }
+    },
+    {
+      "event_id": "event.lighthouse_meeting",
+      "name": "旧灯塔拆除说明会",
+      "category": "public_conflict",
+      "trigger": {
+        "date": "2026-05-10"
+      },
+      "visible_to_slave": true,
+      "summary": "镇厅召开旧灯塔拆除说明会，各方意见分歧。",
+      "effects": {
+        "conflict_id": "conflict.lighthouse_demolition",
+        "state": "triggered",
+        "create_rumor": "rumor.lighthouse_meeting_arguments"
+      }
+    },
+    {
+      "event_id": "event.arcade_score_challenge",
+      "name": "七色游戏厅榜首挑战",
+      "category": "daily_social",
+      "trigger": {
+        "place_id": "place.arcade",
+        "probability_per_day": 0.3
+      },
+      "visible_to_slave": true,
+      "summary": "游戏厅出现新的节奏游戏挑战记录。",
+      "effects": {
+        "create_tasks": [
+          "play_arcade_challenge"
+        ],
+        "relationship_topic_tags": [
+          "rivalry",
+          "arcade"
+        ]
+      }
+    },
+    {
+      "event_id": "event.seawall_lost_item",
+      "name": "海堤失物",
+      "category": "quest_event",
+      "trigger": {
+        "place_id": "place.seawall",
+        "probability_per_day": 0.25
+      },
+      "visible_to_slave": true,
+      "summary": "海堤边有人遗失了小物件。",
+      "effects": {
+        "create_tasks": [
+          "seawall_lost_item_search"
+        ],
+        "spawn_item": "item.old_station_ticket"
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AgentState",
+  "type": "object",
+  "required": [
+    "agent_id",
+    "agent_type",
+    "current_place_id",
+    "energy_score",
+    "hunger_score",
+    "hydration_score",
+    "mood",
+    "inventory",
+    "todo_list",
+    "today_schedule"
+  ],
+  "properties": {
+    "agent_id": {
+      "type": "string"
+    },
+    "agent_type": {
+      "type": "string",
+      "enum": [
+        "master",
+        "slave",
+        "npc"
+      ]
+    },
+    "sim_tier": {
+      "type": "string",
+      "enum": [
+        "master",
+        "full_persona",
+        "routine",
+        "static_chatbot"
+      ]
+    },
+    "current_place_id": {
+      "type": "string"
+    },
+    "current_action": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "energy_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "hunger_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "hydration_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "mood": {
+      "type": "string",
+      "enum": [
+        "Happy",
+        "Angry",
+        "Sad",
+        "Neutral"
+      ]
+    },
+    "mood_text": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "fatigue_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "todo_list": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "today_schedule": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "relationship_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "flags": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": true
+}
