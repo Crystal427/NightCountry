@@ -1,0 +1,16 @@
+codex/
+test_runs/
+api_test_runs/
+runtime_data/
+state_snapshot.json
+.DS_Store
+**/.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+dist/
+build/
+*.egg-info/
