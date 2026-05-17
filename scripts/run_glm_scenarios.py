@@ -52,19 +52,22 @@ def main() -> int:
     args = build_parser().parse_args()
     project = load_project(args.config)
     prompts = PromptRegistry(project.root, project.prompt_registry)
-    fallback = MockLLMAdapter()
-    adapter = (
-        GlmAdapter(base_url=args.base_url, model=args.model, fallback=fallback)
-        if args.live
-        else fallback
-    )
+    adapter = GlmAdapter(base_url=args.base_url, model=args.model, fallback=None) if args.live else MockLLMAdapter()
     results = []
     for scenario in SCENARIOS:
-        response = adapter.complete(
-            system_prompt=prompts.get(scenario["prompt_id"]).text,
-            user_prompt=scenario["user_prompt"],
-            metadata={"agent_id": scenario["agent"], "scenario": scenario["name"]},
-        )
+        try:
+            response = adapter.complete(
+                system_prompt=prompts.get(scenario["prompt_id"]).text,
+                user_prompt=scenario["user_prompt"],
+                metadata={"agent_id": scenario["agent"], "scenario": scenario["name"]},
+            )
+            text = response.text.strip()
+            used_fallback = response.used_fallback
+            error = None
+        except Exception as exc:
+            text = ""
+            used_fallback = False
+            error = {"type": type(exc).__name__, "message": str(exc)}
         results.append(
             {
                 "name": scenario["name"],
@@ -72,16 +75,20 @@ def main() -> int:
                 "prompt_id": scenario["prompt_id"],
                 "model": args.model,
                 "base_url": args.base_url,
-                "used_fallback": response.used_fallback,
-                "text": response.text[:2000],
+                "used_fallback": used_fallback,
+                "text_nonempty": bool(text),
+                "text": text[:2000],
+                "error": error,
             }
         )
     payload = {"ok": True, "scenario_count": len(results), "results": results}
+    if args.live:
+        payload["ok"] = all(not item["used_fallback"] and item["text_nonempty"] for item in results)
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
-    return 0
+    return 0 if payload["ok"] else 3
 
 
 if __name__ == "__main__":

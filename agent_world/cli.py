@@ -84,6 +84,11 @@ def runtime_for(args: argparse.Namespace) -> RuntimeLoop:
     return RuntimeLoop.load_or_create(getattr(args, "config", DEFAULT_CONFIG_PATH), args.state, getattr(args, "seed", 42))
 
 
+def require_slave_actor(actor_id: str) -> None:
+    if actor_id != "slave.main":
+        raise ValueError(f"Unsupported actor for CLI command: {actor_id}. Supported actor: slave.main")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -111,16 +116,22 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "tick":
             emit(runtime.tick(args.minutes))
         elif args.command == "render":
+            require_slave_actor(args.actor)
             emit(runtime.world.render(runtime.slave_state, runtime.npcs, runtime.flags))
         elif args.command == "observe":
+            require_slave_actor(args.actor)
             emit(runtime.observe())
         elif args.command == "move":
+            require_slave_actor(args.actor)
             emit(runtime.move(args.to))
         elif args.command == "take":
+            require_slave_actor(args.actor)
             emit(runtime.take(args.item))
         elif args.command == "use":
+            require_slave_actor(args.actor)
             emit(runtime.use_object(args.object))
         elif args.command == "talk":
+            require_slave_actor(args.actor)
             emit(runtime.talk(args.to, args.message))
         elif args.command == "run-days":
             emit(runtime.run_days(args.days))

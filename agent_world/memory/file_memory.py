@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -26,9 +27,9 @@ class FileMemoryStore:
         graph_dir = self.root / "graph"
         graph_dir.mkdir(exist_ok=True)
         node = {
-            "memory_id": payload.get("memory_id", f"mem.{actor_id}.{date}.{abs(hash(line)) % 100000}"),
+            "memory_id": payload.get("memory_id", f"mem.{actor_id}.{date}.{hashlib.sha256(line.encode('utf-8')).hexdigest()[:10]}"),
             "owner_id": actor_id,
-            "visibility": payload.get("visibility", "private" if actor_id.startswith("npc.") else "self"),
+            "visibility": payload.get("visibility", "private"),
             "type": payload.get("type", "event_summary"),
             "summary": payload.get("summary", line.strip("- \n")),
             "importance": payload.get("importance", 0.4),
@@ -55,7 +56,7 @@ class FileMemoryStore:
                 node = json.loads(line)
                 if node["owner_id"] != actor_id:
                     continue
-                if node.get("visibility") == "private" and requesting_actor not in {actor_id, "master.world"}:
+                if not can_read_memory(node.get("visibility", "private"), owner_id=actor_id, requester_id=requesting_actor):
                     continue
                 haystack = " ".join([node.get("summary", ""), " ".join(node.get("tags", []))]).lower()
                 score = sum(1 for term in terms if term in haystack) + float(node.get("importance", 0))
@@ -75,3 +76,15 @@ class FileMemoryStore:
         with path.open("a", encoding="utf-8") as handle:
             handle.write(f"- {sim_time}: {insight['insight']}\n")
         return insight
+
+
+def can_read_memory(visibility: str, owner_id: str, requester_id: str) -> bool:
+    if requester_id == "master.world":
+        return True
+    if visibility == "public":
+        return True
+    if visibility in {"private", "shared"}:
+        return requester_id == owner_id
+    if visibility in {"master_only", "system"}:
+        return False
+    return False

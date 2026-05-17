@@ -77,7 +77,7 @@ Stage 2 verified locally:
 
 ```bash
 python3 -m unittest discover -s tests
-# Ran 13 tests in 0.738s - OK
+# Ran 20 tests in 0.901s - OK
 
 python3 -m compileall agent_world scripts tests
 # passed
@@ -97,7 +97,24 @@ python3 -m agent_world.cli --state test_runs/e2e_state.json run-days --days 3 --
 # rumor_max_known_by=6, hidden_unlocks=["place.old_lighthouse"]
 
 python3 scripts/run_glm_scenarios.py --base-url https://open.bigmodel.cn/api/coding/paas/v4 --model glm-5.1 --output api_test_runs/glm_scenarios_mock.json
-# scenario_count=3 for MasterAgent, SlaveAgent, NpcAgent.full_persona
+# scenario_count=3 for MasterAgent, SlaveAgent, NpcAgent.full_persona; all text_nonempty=true
+
+GLM_API_KEY=... python3 scripts/run_glm_scenarios.py --live --base-url https://open.bigmodel.cn/api/coding/paas/v4 --model glm-5.1 --output api_test_runs/glm_scenarios_live.json
+# scenario_count=3, used_fallback=false and text_nonempty=true for all scenarios,
+# endpoint=https://open.bigmodel.cn/api/coding/paas/v4, model=glm-5.1
+
+Review fixes covered by tests:
+
+- live GLM mode now fails instead of silently using mock fallback when the key or
+  request is invalid.
+- CLI actor arguments reject unsupported actors instead of silently mutating
+  `slave.main`.
+- memory visibility values align with the committed schema, including
+  `master_only` and `system` restrictions.
+- snapshot restore round-trips action, pending messages, NPC mood, object
+  history, relationship, event, rumor, inventory, and place-item state.
+- memory IDs use stable SHA-256 derived identifiers instead of Python process
+  hashes.
 
 python3 -c "from time import perf_counter; from agent_world.runtime.loop import RuntimeLoop; r=RuntimeLoop.from_config(seed=42); t=perf_counter(); r.tick(); one=perf_counter()-t; t=perf_counter(); s=r.run_days(3); three=perf_counter()-t; print({'tick_seconds': round(one, 4), 'run_days_seconds': round(three, 4), 'summary': s})"
 # tick_seconds=0.0001, run_days_seconds=0.0088

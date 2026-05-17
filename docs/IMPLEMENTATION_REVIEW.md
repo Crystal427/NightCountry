@@ -24,3 +24,11 @@
   added behind the LLM adapter without changing memory authority.
 - NPC scheduling is deterministic and simple; future work can make it task
   registry driven while keeping tier downsampling.
+- Runtime prompt usage is partially externalized. The GLM scenario harness loads
+  committed prompt files, while the gameplay loop still has compact fallback
+  prompt strings in Master/Social paths. Next production pass should route those
+  runtime calls through `PromptRegistry` to avoid prompt drift.
+- Event and visibility rules are MVP-level. Event effects are read from config
+  but trigger ordering, lighthouse unlock, and item spawn placement still have
+  deterministic shortcuts. A production pass should honor configured
+  date/weather/probability conditions and all unlock condition shapes.

@@ -5,7 +5,7 @@ import random
 from pathlib import Path
 from typing import Any
 
-from agent_world.agents.base import AgentState
+from agent_world.agents.base import Action, AgentState, ScheduleBlock
 from agent_world.agents.master import MasterAgent
 from agent_world.agents.npc import NpcAgent
 from agent_world.agents.npc_tiers import NpcTierPolicy
@@ -201,7 +201,7 @@ class RuntimeLoop:
                 "sim_time": self.clock.iso(),
                 "summary": f"Talked with {target.profile['display_name']}: {message}",
                 "importance": 0.52,
-                "visibility": "self",
+                "visibility": "private",
                 "tags": [target_id, "dialogue"],
             },
         )
@@ -282,14 +282,11 @@ class RuntimeLoop:
         self.metrics.update(metrics)
         self.metrics["npc_moves"] = set(metrics.get("npc_moves", []))
         slave = snapshot.get("slave", {})
-        for key in ("current_place_id", "energy_score", "hunger_score", "hydration_score", "mood", "mood_text", "inventory", "todo_list", "flags"):
-            if key in slave:
-                setattr(self.slave_state, key, slave[key])
+        _restore_agent_state(self.slave_state, slave)
         npc_states = snapshot.get("npcs", {})
         for npc in self.npcs:
             state = npc_states.get(npc.state.agent_id, {})
-            if "current_place_id" in state:
-                npc.state.current_place_id = state["current_place_id"]
+            _restore_agent_state(npc.state, state)
         self.social.edges = {(edge["from"], edge["to"]): edge for edge in snapshot.get("relationships", self.social.edges.values())}
         self.social.relationship_changes = snapshot.get("relationship_changes", [])
         self.social.interactions = snapshot.get("interactions", [])
@@ -299,3 +296,38 @@ class RuntimeLoop:
         self.event_bus.events = snapshot.get("events", [])
         self.world.place_items = snapshot.get("place_items", self.world.place_items)
         self.world.object_history = snapshot.get("object_history", {})
+        for object_id, history in self.world.object_history.items():
+            for place in self.world.places.values():
+                objects = place.get("objects") or {}
+                if object_id in objects:
+                    objects[object_id]["interactive_history"] = history
+
+
+def _restore_agent_state(state: AgentState, payload: dict[str, Any]) -> None:
+    if not payload:
+        return
+    for key in (
+        "current_place_id",
+        "energy_score",
+        "hunger_score",
+        "hydration_score",
+        "mood",
+        "mood_text",
+        "fatigue_tags",
+        "inventory",
+        "todo_list",
+        "relationship_refs",
+        "flags",
+        "pending_messages",
+        "interrupted_action",
+    ):
+        if key in payload:
+            setattr(state, key, payload[key])
+    if "current_action" in payload:
+        raw_action = payload["current_action"]
+        state.current_action = Action(**raw_action) if isinstance(raw_action, dict) else None
+    if "today_schedule" in payload:
+        state.today_schedule = [
+            ScheduleBlock(**block) if isinstance(block, dict) else block
+            for block in payload["today_schedule"]
+        ]

@@ -30,7 +30,7 @@ not a vending machine for exposition.
 
 ```json
 {
-  "dialogue_intent": "GREET|SMALL_TALK|ASK_HELP|OFFER_HELP|SHARE_INFO|DISCLOSE|GOSSIP|INVITE|GIFT|TRADE|CONFLICT|APOLOGIZE|REPAIR|COLLABORATE|IGNORE",
+  "dialogue_intent": "GREET|SMALL_TALK|ASK_HELP|OFFER_HELP|SHARE_INFO|DISCLOSE|DEFLECT|GOSSIP|INVITE|GIFT|TRADE|CONFLICT|APOLOGIZE|REPAIR|COLLABORATE|IGNORE",
   "surface_text": "Visible line in character.",
   "hidden_motivation_summary": "Audit-safe short note.",
   "relationship_patch": {

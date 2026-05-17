@@ -7,7 +7,7 @@ from pathlib import Path
 from agent_world.agents.base import Action, AgentState
 from agent_world.agents.slave import SlaveAgent
 from agent_world.config.loader import load_project
-from agent_world.memory.file_memory import FileMemoryStore
+from agent_world.memory.file_memory import FileMemoryStore, can_read_memory
 from agent_world.runtime.loop import RuntimeLoop
 
 
@@ -70,12 +70,31 @@ class AgentSocialMemoryTests(unittest.TestCase):
                 {
                     "sim_time": "2026-05-08T09:00:00+09:00",
                     "summary": "Talked about the old station ticket.",
-                    "visibility": "self",
+                    "visibility": "private",
                     "importance": 0.7,
                     "tags": ["ticket", "station"],
                 },
             )
             self.assertEqual(len(store.recall("slave.main", "station ticket")), 1)
+
+    def test_memory_visibility_values_match_schema_semantics(self) -> None:
+        self.assertTrue(can_read_memory("public", "npc.aoi", "slave.main"))
+        self.assertTrue(can_read_memory("private", "npc.aoi", "npc.aoi"))
+        self.assertFalse(can_read_memory("private", "npc.aoi", "slave.main"))
+        self.assertFalse(can_read_memory("master_only", "npc.aoi", "npc.aoi"))
+        self.assertTrue(can_read_memory("system", "npc.aoi", "master.world"))
+
+    def test_memory_id_is_stable_for_same_candidate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            first = FileMemoryStore(Path(tmp) / "a").write_candidate(
+                "slave.main",
+                {"sim_time": "2026-05-08T09:00:00+09:00", "summary": "same", "visibility": "private"},
+            )
+            second = FileMemoryStore(Path(tmp) / "b").write_candidate(
+                "slave.main",
+                {"sim_time": "2026-05-08T09:00:00+09:00", "summary": "same", "visibility": "private"},
+            )
+            self.assertEqual(first["memory_id"], second["memory_id"])
 
 
 if __name__ == "__main__":

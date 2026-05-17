@@ -86,8 +86,11 @@ def _extract_text(raw: dict[str, Any]) -> str:
     if isinstance(choices, list) and choices:
         message = choices[0].get("message", {})
         content = message.get("content")
-        if isinstance(content, str):
+        if isinstance(content, str) and content.strip():
             return content
+        reasoning = message.get("reasoning_content")
+        if isinstance(reasoning, str) and reasoning.strip():
+            return reasoning
         if isinstance(content, list):
             return "\n".join(str(item.get("text", item)) for item in content)
     if isinstance(raw.get("output"), str):
