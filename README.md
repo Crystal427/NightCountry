@@ -160,6 +160,11 @@ Do not commit API keys or generated `api_test_runs/` output.
   Config validation cross-checks roster secrets against the ledger and
   event effect references against world places, the item catalog, and
   trigger-key whitelisting.
+- Stage 6: v0.1.0 release candidate tagged. The five shipped milestones are
+  consolidated in `CHANGELOG.md` and frozen as annotated tag
+  [`v0.1.0`](https://github.com/Crystal427/NightCountry/releases/tag/v0.1.0)
+  on the changelog commit; see the changelog for scope and verification
+  notes.
 
 ## Verification
 
