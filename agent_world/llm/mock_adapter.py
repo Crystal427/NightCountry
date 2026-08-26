@@ -10,11 +10,11 @@ class MockLLMAdapter:
         metadata = metadata or {}
         agent_id = metadata.get("agent_id", "agent")
         scenario = metadata.get("scenario", "default")
-        if scenario == "master_tick":
+        if scenario in {"master_tick", "master_hourly_arbitration"}:
             text = "Master audit: deterministic rules advanced the town without exposing hidden lore."
-        elif scenario == "slave_action":
-            text = "I keep to the visible facts, then choose a reversible world action."
-        elif scenario == "npc_dialogue":
+        elif scenario in {"slave_action", "slave_visible_observation"}:
+            text = "At the station I stay with visible facts -- Aoi nearby, lost-property box in reach -- then choose a reversible action."
+        elif scenario in {"npc_dialogue", "npc_disclosure_boundary"}:
             text = f"{agent_id}: 我会先回应眼前能说的部分，私密的事等我们更熟再谈。"
         else:
             text = f"{agent_id}: deterministic mock narration."

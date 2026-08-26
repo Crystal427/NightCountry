@@ -11,6 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from agent_world.config.loader import load_project
+from agent_world.eval.rubrics import score_rubric
 from agent_world.llm.adapter import GlmAdapter
 from agent_world.llm.mock_adapter import MockLLMAdapter
 from agent_world.prompts.registry import PromptRegistry
@@ -45,6 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model", default="glm-5.1")
     parser.add_argument("--output", default="api_test_runs/glm_scenarios.json")
     parser.add_argument("--live", action="store_true", help="Use GLM_API_KEY and make network calls.")
+    parser.add_argument(
+        "--strict-rubric",
+        action="store_true",
+        help="Also gate the exit code on rubric outcome in mock mode (live mode always does).",
+    )
     return parser
 
 
@@ -68,6 +74,7 @@ def main() -> int:
             text = ""
             used_fallback = False
             error = {"type": type(exc).__name__, "message": str(exc)}
+        rubric = score_rubric(scenario["name"], text)
         results.append(
             {
                 "name": scenario["name"],
@@ -77,13 +84,24 @@ def main() -> int:
                 "base_url": args.base_url,
                 "used_fallback": used_fallback,
                 "text_nonempty": bool(text),
+                "rubric": rubric,
                 "text": text[:2000],
                 "error": error,
             }
         )
-    payload = {"ok": True, "scenario_count": len(results), "results": results}
+    rubric_pass_count = sum(1 for item in results if item["rubric"]["passed"])
+    payload = {
+        "ok": True,
+        "scenario_count": len(results),
+        "rubric_pass_count": rubric_pass_count,
+        "results": results,
+    }
     if args.live:
-        payload["ok"] = all(not item["used_fallback"] and item["text_nonempty"] for item in results)
+        payload["ok"] = all(
+            not item["used_fallback"] and item["text_nonempty"] and item["rubric"]["passed"] for item in results
+        )
+    elif args.strict_rubric:
+        payload["ok"] = rubric_pass_count == len(results)
     out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")

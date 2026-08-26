@@ -62,8 +62,13 @@ class RuntimeLoop:
         self.npc_policy = NpcTierPolicy()
 
     @classmethod
-    def from_config(cls, config_path: str | Path = "configs/system_config.default.json", seed: int = 42) -> "RuntimeLoop":
-        return cls(load_project(config_path), seed=seed)
+    def from_config(
+        cls,
+        config_path: str | Path = "configs/system_config.default.json",
+        seed: int = 42,
+        llm: LLMAdapter | None = None,
+    ) -> "RuntimeLoop":
+        return cls(load_project(config_path), llm=llm, seed=seed)
 
     @classmethod
     def load_or_create(
@@ -71,8 +76,9 @@ class RuntimeLoop:
         config_path: str | Path = "configs/system_config.default.json",
         state_path: str | Path = "runtime_data/state/latest.json",
         seed: int = 42,
+        llm: LLMAdapter | None = None,
     ) -> "RuntimeLoop":
-        runtime = cls.from_config(config_path, seed=seed)
+        runtime = cls.from_config(config_path, seed=seed, llm=llm)
         state_path = Path(state_path)
         if state_path.exists():
             runtime.apply_snapshot(json.loads(state_path.read_text(encoding="utf-8")))

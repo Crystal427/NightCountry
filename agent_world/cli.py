@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from agent_world.config.loader import DEFAULT_CONFIG_PATH, ConfigValidationError, load_project
-from agent_world.llm.mock_adapter import MockLLMAdapter
+from agent_world.llm.selection import LLMSelectionError, select_adapter
 from agent_world.runtime.loop import RuntimeLoop
 
 
@@ -81,7 +81,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def runtime_for(args: argparse.Namespace) -> RuntimeLoop:
-    return RuntimeLoop.load_or_create(getattr(args, "config", DEFAULT_CONFIG_PATH), args.state, getattr(args, "seed", 42))
+    llm = select_adapter(args.mock_llm) if hasattr(args, "mock_llm") else None
+    return RuntimeLoop.load_or_create(
+        getattr(args, "config", DEFAULT_CONFIG_PATH), args.state, getattr(args, "seed", 42), llm=llm
+    )
 
 
 def require_slave_actor(actor_id: str) -> None:
@@ -107,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             return 0
 
         if args.command == "start":
-            runtime = RuntimeLoop(load_project(args.config), llm=MockLLMAdapter(), seed=args.seed)
+            runtime = RuntimeLoop(load_project(args.config), llm=select_adapter(args.mock_llm), seed=args.seed)
             runtime.save_latest(args.state)
             emit({"ok": True, "message": "world started", "summary": runtime.summary()})
             return 0
@@ -141,6 +144,9 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("unknown command")
         runtime.save_latest(args.state)
         return 0
+    except LLMSelectionError as exc:
+        emit({"ok": False, "error": {"code": "LLM_CONFIG_ERROR", "message": str(exc), "retryable": False}})
+        return 2
     except ConfigValidationError as exc:
         emit({"ok": False, "error": {"code": exc.code, "message": str(exc), "retryable": False}})
         return 2

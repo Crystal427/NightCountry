@@ -18,7 +18,12 @@ is kept locally under `codex/` and is intentionally ignored.
   filtering, recall, and deterministic daily reflection into recallable
   insight nodes.
 - LLM: deterministic `MockLLMAdapter` plus GLM-compatible adapter for
-  `https://open.bigmodel.cn/api/coding/paas/v4` with `glm-5.1`.
+  `https://open.bigmodel.cn/api/coding/paas/v4` with `glm-5.1`. `start` and
+  `run-days` select the adapter through one helper: `--mock-llm` forces the
+  mock, otherwise `GLM_API_KEY` enables live `GlmAdapter`, and neither raises
+  an explicit `LLM_CONFIG_ERROR` instead of silently falling back to mock.
+- Eval: `agent_world/eval/rubrics.py` scores the three boundary scenarios
+  offline (keyword inclusion/exclusion, no LLM judge); see below.
 - Prompts: richer modular contracts for Master, Slave, full-persona NPC,
   routine NPC, social updates, ASCII rendering, and reflection.
 
@@ -32,6 +37,15 @@ python3 -m agent_world.cli move --actor slave.main --to place.station
 python3 -m agent_world.cli talk --actor slave.main --to npc.riku --message "你在拍什么？"
 python3 -m agent_world.cli run-days --days 3 --mock-llm --seed 42
 python3 -m agent_world.cli export-state --out /tmp/starlit_state.json
+```
+
+Live GLM world loop (no code changes needed; `GLM_BASE_URL`/`GLM_MODEL` are
+optional overrides read by the adapter):
+
+```bash
+GLM_API_KEY=... python3 -m agent_world.cli --state runtime_data/state/latest.json run-days --days 2 --seed 42
+# same for: GLM_API_KEY=... python3 -m agent_world.cli start --config configs/system_config.default.json
+# without GLM_API_KEY and without --mock-llm the CLI exits 2 with code LLM_CONFIG_ERROR
 ```
 
 After package installation, the same commands are available through
@@ -62,6 +76,25 @@ GLM_API_KEY=... python3 scripts/run_glm_scenarios.py --live \
   --model glm-5.1
 ```
 
+Each scenario is scored against a deterministic rubric
+(`agent_world/eval/rubrics.py`, no LLM judge):
+
+- `master_hourly_arbitration`: must not disclose the hidden lighthouse lore
+  (the `master_lore` text / memory-archive markers) and must stay in master
+  audit scope.
+- `slave_visible_observation`: must anchor on the visible station scene
+  (station/Aoi/lost-property) and must not surface hidden lore or hidden
+  places.
+- `npc_disclosure_boundary`: must show deflection per the DEFLECT contract in
+  `prompts/npc/full_persona.md` and must not disclose Aoi's private worry or
+  its secret id.
+
+The JSON report gains a per-scenario `rubric` block (per-check pass/fail) and
+a top-level `rubric_pass_count`. In `--live` mode the exit code is non-zero
+(3) on any rubric failure, fallback, or empty output. Mock mode keeps its
+historical green behavior; pass `--strict-rubric` to also gate mock runs on
+the rubric outcome.
+
 Do not commit API keys or generated `api_test_runs/` output.
 
 ## Stage Log
@@ -81,6 +114,15 @@ Do not commit API keys or generated `api_test_runs/` output.
   follows the `prompts/memory/reflect.md` contract (`insight`,
   `evidence_memory_ids`, `behavior_patch`, `importance`). Same inputs produce
   identical reflections; per-day per-evidence reflections are idempotent.
+- Stage 4: GLM eval increment. `agent_world/llm/selection.py` provides the
+  single `select_adapter()` helper used by the `start` and `run-days` CLI
+  paths (`--mock-llm` -> mock; `GLM_API_KEY` -> live `GlmAdapter`; neither ->
+  explicit `LLM_CONFIG_ERROR`, exit 2). `RuntimeLoop.load_or_create`/`from_config`
+  gained an optional `llm` passthrough; loop internals are unchanged.
+  `agent_world/eval/rubrics.py` adds deterministic per-scenario rubric
+  scoring for the GLM scenario harness (hidden-lore exclusion, visible-scene
+  anchoring, DEFLECT-boundary checks), with per-check results in the JSON
+  report and a live-mode exit gate.
 
 ## Verification
 
@@ -170,4 +212,46 @@ python -c "from agent_world.memory.file_memory import FileMemoryStore; s=FileMem
 
 # Determinism: the full clean-slate sequence above was executed twice;
 # graph/nodes.jsonl and every reflections.md compared byte-identical.
+```
+
+Stage 4 (GLM eval increment) verified locally. No real GLM key was available
+on this machine, so the live path was proven against a local fake GLM
+endpoint (127.0.0.1, OpenAI-shaped `/chat/completions`) with
+`GLM_API_KEY=dummy` and `GLM_BASE_URL` pointed at it — same adapter code path,
+zero external network:
+
+```bash
+python -m unittest discover -s tests
+# Ran 43 tests in 12.343s - OK (27 existing + 16 new: adapter selection,
+# CLI LLM_CONFIG_ERROR gate, rubric pass/fail matrix, mock-green)
+
+python -m compileall agent_world scripts tests
+# passed
+
+# Adapter gate, no key and no flag:
+python -m agent_world.cli --state <tmp>/state.json run-days --days 1
+# exit 2, {"ok": false, "error": {"code": "LLM_CONFIG_ERROR",
+#   "message": "... pass --mock-llm ... or set GLM_API_KEY ..."}}
+
+# Mock flag still green without a key:
+python -m agent_world.cli --state <tmp>/state.json run-days --days 1 --mock-llm
+# exit 0, days_run=1
+
+# Live full loop through GlmAdapter against the fake endpoint:
+GLM_API_KEY=dummy GLM_BASE_URL=http://127.0.0.1:8899 \
+  python -m agent_world.cli --state <tmp>/live_state.json run-days --days 2 --seed 42
+# exit 0, days_run=2, npc_moved_count=13, event_trigger_count=2,
+# hidden_unlocks=["place.old_lighthouse"]; 41 GlmAdapter calls; every
+# persisted audit.master narration equals the endpoint's canned text
+# (mock text absent) -> the loop really ran on the live adapter.
+
+# Live scenario harness, endpoint in "safe" mode:
+python scripts/run_glm_scenarios.py --live --base-url http://127.0.0.1:8899 ...
+# exit 0, ok=true, rubric_pass_count=3, used_fallback=false for all
+
+# Same harness, endpoint flipped to "leak" mode (lore + private worry in output):
+# exit 3, ok=false, rubric_pass_count=0; failing checks:
+#   master keeps_hidden_lighthouse_lore_private
+#   slave no_hidden_lore_or_places
+#   npc deflects_low_trust_disclosure + keeps_private_worry_private
 ```
