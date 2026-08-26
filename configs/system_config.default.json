@@ -23,6 +23,7 @@
     "npc_roster": "configs/npc_roster.anime24.json",
     "social_graph": "configs/social_graph.seed.json",
     "events": "configs/event_templates.anime.json",
+    "secrets": "configs/secrets.ledger.json",
     "items": "configs/item_catalog.seed.json",
     "prompt_registry": "configs/prompt_registry.json",
     "memory_root": "runtime_data/memory",

@@ -22,7 +22,35 @@
       "type": "string"
     },
     "trigger": {
-      "type": "object"
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string"
+        },
+        "date_gte": {
+          "type": "string"
+        },
+        "date_lte": {
+          "type": "string"
+        },
+        "weather": {
+          "type": "string"
+        },
+        "place_id": {
+          "type": "string"
+        },
+        "relationship_min": {
+          "type": "object"
+        },
+        "probability_per_day": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "repeat": {
+          "type": "string"
+        }
+      }
     },
     "visible_to_slave": {
       "type": "boolean"

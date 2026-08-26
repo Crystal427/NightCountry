@@ -36,6 +36,9 @@
         "create_rumor": "rumor.lighthouse_shadow",
         "unlock_hints": [
           "flag.old_lighthouse_rumor"
+        ],
+        "reveal_place": [
+          "place.old_lighthouse"
         ]
       }
     },
@@ -55,6 +58,9 @@
         ],
         "unlock_flags": [
           "flag.library_archive_access"
+        ],
+        "reveal_place": [
+          "place.old_lighthouse"
         ]
       }
     },
@@ -109,7 +115,10 @@
       "effects": {
         "conflict_id": "conflict.lighthouse_demolition",
         "state": "triggered",
-        "create_rumor": "rumor.lighthouse_meeting_arguments"
+        "create_rumor": "rumor.lighthouse_meeting_arguments",
+        "reveal_place": [
+          "place.old_lighthouse"
+        ]
       }
     },
     {
@@ -118,7 +127,8 @@
       "category": "daily_social",
       "trigger": {
         "place_id": "place.arcade",
-        "probability_per_day": 0.3
+        "probability_per_day": 0.3,
+        "repeat": "daily"
       },
       "visible_to_slave": true,
       "summary": "游戏厅出现新的节奏游戏挑战记录。",

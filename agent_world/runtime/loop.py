@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import random
+from collections import Counter
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -16,10 +18,12 @@ from agent_world.llm.mock_adapter import MockLLMAdapter
 from agent_world.memory.file_memory import FileMemoryStore
 from agent_world.runtime.clock import SimClock
 from agent_world.runtime.event_bus import EventBus
+from agent_world.runtime.scheduler import DayContext, EventScheduler, deterministic_weather
 from agent_world.social.engine import SocialBrainEngine
 from agent_world.tasks.registry import TaskRegistry
 from agent_world.tools.registry import ToolRegistry
 from agent_world.world.manager import WorldManager
+from agent_world.world.secrets import SecretLedger
 
 
 class RuntimeLoop:
@@ -31,6 +35,10 @@ class RuntimeLoop:
         self.event_bus = EventBus()
         self.world = WorldManager(project.world, project.items)
         self.social = SocialBrainEngine(project.social_graph)
+        self.scheduler = EventScheduler(project.events.get("event_templates", []), seed)
+        self.secrets = SecretLedger.from_config(project.secrets)
+        self.conflicts = {conflict["conflict_id"]: deepcopy(conflict) for conflict in project.world.get("initial_conflicts", [])}
+        self.weather_log: dict[str, str] = {}
         self.memory = FileMemoryStore(project.system.get("paths", {}).get("memory_root", "runtime_data/memory"))
         self.task_registry = TaskRegistry()
         self.tool_registry = ToolRegistry()
@@ -42,6 +50,10 @@ class RuntimeLoop:
             "npc_moves": set(),
             "events_triggered": [],
             "hidden_unlocks": [],
+            "tasks_created": [],
+            "secret_disclosures": [],
+            "master_alerts": 0,
+            "conflict_changes": [],
         }
         self.slave_state = AgentState(
             agent_id="slave.main",
@@ -60,6 +72,10 @@ class RuntimeLoop:
         self.slave = SlaveAgent(self.slave_state)
         self.npcs = [NpcAgent.from_profile(profile) for profile in project.npc_roster["npcs"]]
         self.npc_policy = NpcTierPolicy()
+        self._day_places = self._current_places()
+
+    def _current_places(self) -> set[str]:
+        return {npc.state.current_place_id for npc in self.npcs} | {self.slave_state.current_place_id}
 
     @classmethod
     def from_config(
@@ -91,6 +107,7 @@ class RuntimeLoop:
         self.metrics["ticks"] += 1
         self.slave_state.tick_needs(minutes, sleeping=False)
         self._tick_npcs()
+        self._day_places |= self._current_places()
         if self.clock.day_key != previous_day:
             self.day_end(previous_day)
         if self.clock.current.minute == 0:
@@ -158,37 +175,170 @@ class RuntimeLoop:
 
     def day_end(self, day_key: str) -> None:
         self.metrics["days_run"] += 1
-        self._trigger_daily_event()
+        self._trigger_daily_event(day_key)
         self.memory.reflect("slave.main", self.clock.iso())
         for npc in self.npcs[:8]:
             self.memory.reflect(npc.state.agent_id, self.clock.iso())
 
-    def _trigger_daily_event(self) -> None:
-        index = len(self.metrics["events_triggered"])
-        templates = self.project.events["event_templates"]
-        if index >= len(templates):
-            return
-        template = templates[index]
+    def _relationship_min_ok(self, relationship_min: dict[str, Any]) -> bool:
+        slave_id = self.slave_state.agent_id
+        for (from_actor, to_actor), edge in self.social.edges.items():
+            if slave_id not in (from_actor, to_actor):
+                continue
+            if all(float(edge.get(key, 0)) >= float(value) for key, value in relationship_min.items()):
+                return True
+        return False
+
+    def _trigger_daily_event(self, day_key: str) -> None:
+        weather = deterministic_weather(self.scheduler.seed, day_key)
+        self.weather_log[day_key] = weather
+        context = DayContext(
+            day_key=day_key,
+            weather=weather,
+            visited_places=frozenset(self._day_places),
+            relationship_min_ok=self._relationship_min_ok,
+        )
+        fired_counts = Counter(self.metrics["events_triggered"])
+        for template in self.scheduler.daily_roll(context, fired_counts):
+            self._fire_event(template, day_key, weather)
+        self._day_places = self._current_places()
+
+    def _fire_event(self, template: dict[str, Any], day_key: str, weather: str) -> None:
+        sim_time = self.clock.iso()
+        event_id = template["event_id"]
         event = {
             "type": "event.triggered",
-            "event_id": template["event_id"],
+            "event_id": event_id,
             "summary": template["summary"],
             "visible_to_slave": template.get("visible_to_slave", True),
-            "sim_time": self.clock.iso(),
+            "sim_time": sim_time,
+            "day_key": day_key,
+            "trigger_context": {"weather": weather},
         }
-        self.metrics["events_triggered"].append(template["event_id"])
+        self.metrics["events_triggered"].append(event_id)
         self.event_bus.emit(event)
         effects = template.get("effects", {})
         for flag in effects.get("unlock_hints", []) + effects.get("unlock_flags", []) + effects.get("possible_unlock_flags", []):
             self.flags[flag] = True
-        if template["event_id"] in {"event.town_app_lighthouse_shadow", "event.library_rain_leak"}:
-            self.flags["flag.old_lighthouse_visible"] = True
-            self.metrics["hidden_unlocks"].append("place.old_lighthouse")
+        for place_id in effects.get("reveal_place", []):
+            self._reveal_place(place_id)
+        for task_name in effects.get("create_tasks", []):
+            self._create_event_task(task_name, event_id)
+        if effects.get("relationship_delta"):
+            self._apply_relationship_delta(effects["relationship_delta"], event_id, sim_time)
         if effects.get("create_rumor"):
             actor_ids = [npc.state.agent_id for npc in self.npcs[:6]]
-            self.event_bus.extend(self.social.propagate_rumor(actor_ids, self.clock.iso()))
+            self.event_bus.extend(self.social.propagate_rumor(actor_ids, sim_time, effects["create_rumor"]))
         if effects.get("spawn_item"):
-            self.world.place_items.setdefault("place.seawall", []).append(self.world.inventory.clone_item(effects["spawn_item"]))
+            place_id = effects.get("spawn_place") or template.get("trigger", {}).get("place_id")
+            if place_id and place_id in self.world.places:
+                self.world.place_items.setdefault(place_id, []).append(self.world.inventory.clone_item(effects["spawn_item"]))
+        if effects.get("master_alert"):
+            audit = self.master.audit("event_master_alert", sim_time, {"event_id": event_id, "day_key": day_key})
+            self.metrics["master_alerts"] += 1
+            self.event_bus.emit({"type": "alert.master", **audit})
+        if effects.get("conflict_id") and effects["conflict_id"] in self.conflicts:
+            self._transition_conflict(effects["conflict_id"], effects.get("state", "triggered"), event_id, sim_time)
+        if template.get("visible_to_slave", True):
+            self.memory.write_candidate(
+                self.slave_state.agent_id,
+                {
+                    "sim_time": sim_time,
+                    "summary": f"Town event ({template.get('name', event_id)}): {template['summary']}",
+                    "importance": float(effects.get("memory_importance", 0.5)),
+                    "visibility": "public",
+                    "tags": [event_id, template.get("category", "event")],
+                },
+            )
+
+    def _reveal_place(self, place_id: str) -> None:
+        place = self.world.places.get(place_id)
+        if place is None:
+            return
+        for flag in (place.get("unlock_condition") or {}).get("required_flags", []):
+            self.flags[flag] = True
+        if place_id not in self.metrics["hidden_unlocks"]:
+            self.metrics["hidden_unlocks"].append(place_id)
+
+    def _create_event_task(self, task_name: str, event_id: str) -> None:
+        # Unknown task names are config drift; validate_project + the test
+        # suite keep effects.create_tasks resolvable against TaskRegistry.
+        if task_name not in self.task_registry.tasks:
+            return
+        if any(entry.get("task_name") == task_name for entry in self.slave_state.todo_list):
+            return
+        spec = self.task_registry.get(task_name)
+        self.slave_state.todo_list.append(
+            {
+                "task_name": task_name,
+                "task_description": task_name.replace("_", " "),
+                "priority": "event",
+                "source_event": event_id,
+                "interruptibility": spec.interruptibility,
+            }
+        )
+        self.metrics["tasks_created"].append(task_name)
+        self.event_bus.emit(
+            {
+                "type": "task.created",
+                "actor_id": self.slave_state.agent_id,
+                "task_name": task_name,
+                "source_event_id": event_id,
+                "sim_time": self.clock.iso(),
+            }
+        )
+
+    def _strongest_slave_partner(self) -> str | None:
+        slave_id = self.slave_state.agent_id
+        candidates = []
+        for npc in self.npcs:
+            edge = self.social.edges.get((npc.state.agent_id, slave_id))
+            if edge is not None:
+                candidates.append((edge.get("familiarity", 0), npc.state.agent_id))
+        if not candidates:
+            return None
+        return sorted(candidates, key=lambda item: (-item[0], item[1]))[0][1]
+
+    def _apply_relationship_delta(self, delta: dict[str, Any], event_id: str, sim_time: str) -> None:
+        partner = self._strongest_slave_partner()
+        if partner is None:
+            return
+        slave_id = self.slave_state.agent_id
+        before = deepcopy(self.social.relationship(partner, slave_id))
+        self.social.update_relationship(partner, slave_id, dict(delta), sim_time)
+        self.social.update_relationship(slave_id, partner, dict(delta), sim_time)
+        self.event_bus.emit(
+            {
+                "type": "relationship.event_delta",
+                "event_id": event_id,
+                "from": partner,
+                "to": slave_id,
+                "delta": dict(delta),
+                "before": before,
+                "after": deepcopy(self.social.relationship(partner, slave_id)),
+                "sim_time": sim_time,
+            }
+        )
+
+    def _transition_conflict(self, conflict_id: str, new_state: str, event_id: str, sim_time: str) -> None:
+        conflict = self.conflicts[conflict_id]
+        previous = conflict.get("state")
+        if previous == new_state:
+            return
+        conflict["state"] = new_state
+        self.metrics["conflict_changes"].append(
+            {"conflict_id": conflict_id, "from": previous, "to": new_state, "event_id": event_id, "sim_time": sim_time}
+        )
+        self.event_bus.emit(
+            {
+                "type": "conflict.state_changed",
+                "conflict_id": conflict_id,
+                "from": previous,
+                "to": new_state,
+                "event_id": event_id,
+                "sim_time": sim_time,
+            }
+        )
 
     def run_days(self, days: int) -> dict[str, Any]:
         start_day = self.clock.current.date()
@@ -211,6 +361,7 @@ class RuntimeLoop:
     def talk(self, target_id: str, message: str) -> dict[str, Any]:
         target = self.get_npc(target_id)
         interaction = self.social.talk(self.slave_state, target, message, self.clock.iso(), self.llm)
+        interaction["secret_disclosures"] = self._evaluate_secret_disclosures(target)
         self.memory.write_candidate(
             self.slave_state.agent_id,
             {
@@ -232,6 +383,43 @@ class RuntimeLoop:
             "audit": [],
         }
 
+    def _evaluate_secret_disclosures(self, target: NpcAgent) -> list[dict[str, Any]]:
+        sim_time = self.clock.iso()
+        slave_id = self.slave_state.agent_id
+        target_id = target.state.agent_id
+        disclosed_ids = {record["secret_id"] for record in self.metrics["secret_disclosures"]}
+        edge = self.social.relationship(target_id, slave_id)
+        records: list[dict[str, Any]] = []
+        for secret in self.secrets.for_holder(target_id):
+            if secret.secret_id in disclosed_ids:
+                continue
+            verdict = self.secrets.evaluate(secret, edge, self.flags)
+            record = {
+                "secret_id": secret.secret_id,
+                "holder_id": target_id,
+                "mode": verdict["mode"],
+                "reason": verdict["reason"],
+                "conditions": secret.disclosure_conditions(),
+                "sim_time": sim_time,
+            }
+            if verdict["allow"]:
+                self.metrics["secret_disclosures"].append({**record, "summary": secret.summary})
+                self.event_bus.emit({"type": "secret.disclosed", **record})
+                self.memory.write_candidate(
+                    slave_id,
+                    {
+                        "sim_time": sim_time,
+                        "summary": f"{target.profile['display_name']} disclosed a private matter: {secret.summary}",
+                        "importance": 0.72,
+                        "visibility": secret.visibility,
+                        "tags": [secret.secret_id, "secret", target_id],
+                    },
+                )
+            else:
+                self.event_bus.emit({"type": "secret.withheld", **record})
+            records.append(record)
+        return records
+
     def get_npc(self, target_id: str) -> NpcAgent:
         for npc in self.npcs:
             if npc.state.agent_id == target_id:
@@ -248,6 +436,10 @@ class RuntimeLoop:
             "event_trigger_count": len(self.metrics["events_triggered"]),
             "rumor_max_known_by": max((len(r.known_by) for r in self.social.rumors.values()), default=0),
             "hidden_unlocks": sorted(set(self.metrics["hidden_unlocks"])),
+            "task_created_count": len(self.metrics["tasks_created"]),
+            "secret_disclosure_count": len(self.metrics["secret_disclosures"]),
+            "master_alert_count": self.metrics["master_alerts"],
+            "conflict_change_count": len(self.metrics["conflict_changes"]),
             "inventory_count": len(self.slave_state.inventory),
         }
 
@@ -260,6 +452,8 @@ class RuntimeLoop:
             "relationships": self.social.export()["relationships"],
             "events": self.event_bus.events,
             "inventory": self.slave_state.inventory,
+            "conflicts": list(self.conflicts.values()),
+            "weather_log": self.weather_log,
             "summary": self.summary(),
         }
         out_path = Path(out_path)
@@ -284,6 +478,8 @@ class RuntimeLoop:
             "events": self.event_bus.events,
             "place_items": self.world.place_items,
             "object_history": self.world.object_history,
+            "weather_log": self.weather_log,
+            "conflicts": list(self.conflicts.values()),
         }
 
     def save_latest(self, state_path: str | Path = "runtime_data/state/latest.json") -> None:
@@ -310,6 +506,11 @@ class RuntimeLoop:
             if key in self.social.rumors:
                 self.social.rumors[key].known_by = rumor.get("known_by", self.social.rumors[key].known_by)
         self.event_bus.events = snapshot.get("events", [])
+        self.weather_log = snapshot.get("weather_log", {})
+        for conflict in snapshot.get("conflicts", []):
+            if conflict.get("conflict_id") in self.conflicts:
+                self.conflicts[conflict["conflict_id"]] = deepcopy(conflict)
+        self._day_places = self._current_places()
         self.world.place_items = snapshot.get("place_items", self.world.place_items)
         self.world.object_history = snapshot.get("object_history", {})
         for object_id, history in self.world.object_history.items():

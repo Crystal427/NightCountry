@@ -34,7 +34,12 @@ class SocialBrainEngine:
                 rumor_id="rumor.lighthouse_shadow",
                 content_public="Town App says a shadow moved inside the old lighthouse.",
                 known_by=["npc.mei"],
-            )
+            ),
+            "rumor.lighthouse_meeting_arguments": Rumor(
+                rumor_id="rumor.lighthouse_meeting_arguments",
+                content_public="Arguments at the lighthouse demolition briefing split the town.",
+                known_by=["npc.shizune"],
+            ),
         }
 
     def relationship(self, from_actor: str, to_actor: str) -> dict[str, Any]:
@@ -144,9 +149,11 @@ class SocialBrainEngine:
         self.interactions.append(interaction)
         return interaction
 
-    def propagate_rumor(self, actor_ids: list[str], sim_time: str) -> list[dict[str, Any]]:
+    def propagate_rumor(self, actor_ids: list[str], sim_time: str, rumor_id: str = "rumor.lighthouse_shadow") -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
-        rumor = self.rumors["rumor.lighthouse_shadow"]
+        if rumor_id not in self.rumors:
+            return events
+        rumor = self.rumors[rumor_id]
         for actor_id in actor_ids:
             if actor_id not in rumor.known_by and len(rumor.known_by) < 6:
                 rumor.known_by.append(actor_id)

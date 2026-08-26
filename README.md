@@ -14,6 +14,22 @@ is kept locally under `codex/` and is intentionally ignored.
   filtering, move/take/use actions, inventory, and persisted CLI state.
 - Social: directed relationship graph, interaction scoring, conservative
   relationship patches, disclosure gate, and deterministic rumor propagation.
+- Events: trigger-honoring daily scheduler (`date`/`date_gte`/`date_lte`,
+  deterministic seeded `probability_per_day`, `weather`, `place_id` visited
+  during the day, `relationship_min`; one-shot templates fire at most once,
+  `repeat: daily` templates re-roll) with fully wired effects
+  (`create_tasks` against the TaskRegistry, `relationship_delta`,
+  `create_rumor` by id, `spawn_item` at the template's place, `reveal_place`,
+  `master_alert`, `conflict_id` state transitions) and deterministic
+  seed+day weather. No list-index sequencing; the town never goes
+  event-silent.
+- Secrets: `configs/secrets.ledger.json` is the authoritative ledger for
+  every roster-referenced secret (holders, payload summary, visibility class
+  matching the memory rules, and disclosure conditions: trust/familiarity
+  thresholds and optional event flag). The talk path evaluates the ledger
+  and emits `secret.disclosed` / `secret.withheld` events instead of leaving
+  dangling ids; roster `secrets` entries are validated against the ledger at
+  config load.
 - Memory: layered file memory, daily logs, graph JSONL nodes, private-memory
   filtering, recall, and deterministic daily reflection into recallable
   insight nodes.
@@ -123,6 +139,27 @@ Do not commit API keys or generated `api_test_runs/` output.
   scoring for the GLM scenario harness (hidden-lore exclusion, visible-scene
   anchoring, DEFLECT-boundary checks), with per-check results in the JSON
   report and a live-mode exit gate.
+- Stage 5: town content drop 2 -- make existing content real. The daily
+  event scheduler in `agent_world/runtime/scheduler.py` honors every trigger
+  condition in `event_templates.anime.json` (date windows, seeded
+  probability rolls keyed on seed+day+event id, deterministic daily weather,
+  place visits collected across the day, relationship minimums) and fires
+  one-shot templates at most once while `repeat: daily` templates re-roll.
+  All template effects are wired: `create_tasks` resolves against the
+  TaskRegistry (three new specs registered), `relationship_delta` applies to
+  the slave's strongest relationship pair, `spawn_item` honors the
+  template's place, `create_rumor` propagates the configured rumor id,
+  `reveal_place` replaces the hardcoded lighthouse special case,
+  `master_alert` emits an audited master event, and `conflict_id` moves the
+  world conflict state machine (latent -> triggered). Secrets are no longer
+  dangling ids: `configs/secrets.ledger.json` defines all eight
+  roster-referenced secrets with holders, summaries, memory-rule visibility
+  classes, and disclosure conditions (trust/familiarity thresholds plus an
+  optional event flag); `agent_world/world/secrets.py` evaluates them and
+  the talk path emits `secret.disclosed`/`secret.withheld` accordingly.
+  Config validation cross-checks roster secrets against the ledger and
+  event effect references against world places, the item catalog, and
+  trigger-key whitelisting.
 
 ## Verification
 
@@ -254,4 +291,37 @@ python scripts/run_glm_scenarios.py --live --base-url http://127.0.0.1:8899 ...
 #   master keeps_hidden_lighthouse_lore_private
 #   slave no_hidden_lore_or_places
 #   npc deflects_low_trust_disclosure + keeps_private_worry_private
+```
+
+Stage 5 (content drop 2) verified locally (`python` on Windows, `python3`
+on Unix):
+
+```bash
+python -m unittest discover -s tests
+# Ran 65 tests in 26.279s - OK (43 existing + 22 new in tests/test_content_drop2.py)
+
+python -m compileall agent_world scripts tests
+# passed
+
+python -m agent_world.cli validate --config configs/system_config.default.json
+# ok=true, npc_count=24, prompt_count=7 (secrets ledger + trigger cross-checks now validated)
+
+# Clean-slate 14-day mock-LLM smoke (scratch state dir), run twice:
+python -m agent_world.cli --state <scratch>/latest.json start --config configs/system_config.default.json --mock-llm --seed 42
+python -m agent_world.cli --state <scratch>/latest.json move --actor slave.main --to place.station
+python -m agent_world.cli --state <scratch>/latest.json talk --actor slave.main --to npc.riku --message "hello"
+python -m agent_world.cli --state <scratch>/latest.json run-days --days 14 --mock-llm --seed 42
+# days_run=14, event_trigger_count=12, task_created_count=4,
+# master_alert_count=1, conflict_change_count=1,
+# hidden_unlocks=["place.old_lighthouse"], rumor_max_known_by=6
+# events after day 8 (previously impossible): 2026-05-16 library_rain_leak,
+# 2026-05-18 arcade_score_challenge + seawall_lost_item,
+# 2026-05-19 arcade_score_challenge, 2026-05-21 arcade_score_challenge
+# low-trust talk to npc.riku emits secret.withheld for
+# secret.riku.moving_away ("trust short by 39, familiarity short by 29");
+# unit tests prove the same secret discloses at high trust and that
+# secret.kohaku.unfinished_song waits for flag.library_archive_access
+# even at maxed trust.
+python -m agent_world.cli --state <scratch>/latest.json export-state --out <scratch>/export.json
+# two clean-slate runs produce byte-identical export.json
 ```
