@@ -130,6 +130,16 @@ class RuntimeLoop:
             }
             self.social.interactions.append(event)
             self.event_bus.emit(event)
+            self.memory.write_candidate(
+                npc.state.agent_id,
+                {
+                    "sim_time": event["sim_time"],
+                    "summary": f"Town interaction with {other.profile['display_name']} at {npc.state.current_place_id}.",
+                    "importance": 0.45,
+                    "visibility": "private",
+                    "tags": ["social", other.state.agent_id],
+                },
+            )
 
     def master_tick(self) -> None:
         text = self.llm.complete(
