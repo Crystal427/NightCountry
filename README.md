@@ -165,6 +165,15 @@ Do not commit API keys or generated `api_test_runs/` output.
   [`v0.1.0`](https://github.com/Crystal427/NightCountry/releases/tag/v0.1.0)
   on the changelog commit; see the changelog for scope and verification
   notes.
+- Stage 7: 30-day emergent-behavior digest of v0.1.0 (mock-LLM, seed 42, fresh
+  scratch state; no code changes). Board-facing report at
+  `docs/reports/emergent-behavior-v0.1.0-30d.md`: 20 events across 7/8
+  templates with 13 fires after day 8 (scheduler stays live), but the social
+  layer freezes after a 12-interaction lifetime cap hits 30 minutes into day 1,
+  the secrets ledger is never evaluated autonomously (8/8 withheld on a day-30
+  talk probe), rumors jump instantly to the 6-person cap, and only 16% of
+  reflections carry evidence. Determinism re-verified at 30 days (byte-identical
+  exports and memory trees).
 
 ## Verification
 
@@ -329,4 +338,25 @@ python -m agent_world.cli --state <scratch>/latest.json run-days --days 14 --moc
 # even at maxed trust.
 python -m agent_world.cli --state <scratch>/latest.json export-state --out <scratch>/export.json
 # two clean-slate runs produce byte-identical export.json
+```
+
+Stage 7 (30-day digest) verified locally (`python` on Windows):
+
+```bash
+# Two independent clean-slate 30-day runs in scratch (fresh state + fresh
+# runtime_data/memory each time; nothing written into the repo):
+python -m agent_world.cli --state <scratch>/latest.json start --config configs/system_config.default.json --mock-llm --seed 42
+python -m agent_world.cli --state <scratch>/latest.json run-days --days 30 --mock-llm --seed 42
+# days_run=30, npc_moved_count=13, social_interaction_count=12,
+# relationship_change_count=12, event_trigger_count=20,
+# rumor_max_known_by=6, hidden_unlocks=["place.old_lighthouse"],
+# task_created_count=4, secret_disclosure_count=0,
+# master_alert_count=1, conflict_change_count=1
+python -m agent_world.cli --state <scratch>/latest.json export-state --out <scratch>/export.json
+# both runs: 542,757 bytes, SHA-256
+# 95f7a8bdcdc06761e7ff859ba752615a474a52d3b4ffa38f53989debd4707320
+# (byte-identical exports; the 45-file memory tree is also identical)
+# day-30 talk probe (one fresh state copy per ledger holder): 8/8
+# secret.withheld, "trust short by 29-49, familiarity short by 19-39"
+# full digest: docs/reports/emergent-behavior-v0.1.0-30d.md
 ```
