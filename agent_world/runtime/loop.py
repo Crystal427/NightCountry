@@ -19,6 +19,13 @@ from agent_world.memory.file_memory import FileMemoryStore
 from agent_world.runtime.clock import SimClock
 from agent_world.runtime.event_bus import EventBus
 from agent_world.runtime.scheduler import DayContext, EventScheduler, deterministic_weather
+from agent_world.runtime.slave_schedule import (
+    AMBIENT_INTERACTIONS_PER_DAY,
+    SLAVE_TALKS_PER_DAY,
+    TALK_MESSAGE,
+    scheduled_place,
+    talk_roll,
+)
 from agent_world.social.engine import SocialBrainEngine
 from agent_world.tasks.registry import TaskRegistry
 from agent_world.tools.registry import ToolRegistry
@@ -29,6 +36,7 @@ from agent_world.world.secrets import SecretLedger
 class RuntimeLoop:
     def __init__(self, project: ProjectConfig, llm: LLMAdapter | None = None, seed: int = 42) -> None:
         self.project = project
+        self.seed = seed
         self.random = random.Random(seed)
         self.clock = SimClock.from_iso(project.system["sim_start_time"], project.system.get("tick_minutes", 15))
         self.master = MasterAgent()
@@ -54,7 +62,16 @@ class RuntimeLoop:
             "secret_disclosures": [],
             "master_alerts": 0,
             "conflict_changes": [],
+            "slave_moves": 0,
+            "slave_autonomous_talks": 0,
+            "slave_places_visited": set(),
         }
+        # Per-day social aliveness bookkeeping (day_key -> value). Keyed by
+        # day so counters roll over naturally at midnight and stay exact
+        # across save/load cycles.
+        self._day_interaction_counts: dict[str, int] = {}
+        self._day_slave_talks: dict[str, int] = {}
+        self._day_slave_bumps: dict[str, set[str]] = {}
         self.slave_state = AgentState(
             agent_id="slave.main",
             agent_type="slave",
@@ -107,6 +124,7 @@ class RuntimeLoop:
         self.metrics["ticks"] += 1
         self.slave_state.tick_needs(minutes, sleeping=False)
         self._tick_npcs()
+        self._slave_autonomous_step()
         self._day_places |= self._current_places()
         if self.clock.day_key != previous_day:
             self.day_end(previous_day)
@@ -137,12 +155,19 @@ class RuntimeLoop:
 
     def _maybe_socialize(self, npc: NpcAgent) -> None:
         colocated = [other for other in self.npcs if other is not npc and other.state.current_place_id == npc.state.current_place_id]
+        day_key = self.clock.day_key
         if self.slave_state.current_place_id == npc.state.current_place_id:
             score = self.social.interaction_score(npc.state, self.slave_state, {"scene_mood": "public_busy"})
-            if score >= 0.25:
+            # At most SLAVE_COLOCATION_BUMPS_PER_DAY familiarity bumps per
+            # NPC->slave edge per day, so colocation alone cannot saturate
+            # familiarity; trust still only moves through talks.
+            bumped = self._day_slave_bumps.setdefault(day_key, set())
+            if score >= 0.25 and npc.state.agent_id not in bumped:
+                bumped.add(npc.state.agent_id)
                 self.social.update_relationship(npc.state.agent_id, self.slave_state.agent_id, {"familiarity": 1}, self.clock.iso())
-        if colocated and len(self.social.interactions) < 12:
+        if colocated and self._day_interaction_counts.get(day_key, 0) < AMBIENT_INTERACTIONS_PER_DAY:
             other = colocated[0]
+            self._day_interaction_counts[day_key] = self._day_interaction_counts.get(day_key, 0) + 1
             self.social.update_relationship(npc.state.agent_id, other.state.agent_id, {"familiarity": 1, "affinity": 1}, self.clock.iso())
             event = {
                 "type": "social.interaction",
@@ -162,6 +187,53 @@ class RuntimeLoop:
                     "visibility": "private",
                     "tags": ["social", other.state.agent_id],
                 },
+            )
+
+    def _slave_autonomous_step(self) -> None:
+        day_key = self.clock.day_key
+        hour = self.clock.hour
+        self._slave_autonomous_move(day_key, hour)
+        self._slave_autonomous_talk(day_key, hour)
+
+    def _slave_autonomous_move(self, day_key: str, hour: int) -> None:
+        target = scheduled_place(self.seed, day_key, hour)
+        if target == self.slave_state.current_place_id:
+            return
+        previous = self.slave_state.current_place_id
+        result = self.world.move(self.slave_state, target, self.flags, self.clock.iso())
+        if not result.get("ok"):
+            return
+        self.metrics["slave_moves"] += 1
+        self.metrics["slave_places_visited"].add(target)
+        self.event_bus.emit(
+            {
+                "type": "slave.moved",
+                "actor_id": self.slave_state.agent_id,
+                "from": previous,
+                "to": target,
+                "sim_time": self.clock.iso(),
+            }
+        )
+
+    def _slave_autonomous_talk(self, day_key: str, hour: int) -> None:
+        if self._day_slave_talks.get(day_key, 0) >= SLAVE_TALKS_PER_DAY:
+            return
+        colocated = [npc for npc in self.npcs if npc.state.current_place_id == self.slave_state.current_place_id]
+        for npc in colocated:
+            if self._day_slave_talks.get(day_key, 0) >= SLAVE_TALKS_PER_DAY:
+                break
+            if not talk_roll(self.seed, day_key, hour, npc.state.agent_id):
+                continue
+            interaction = self._talk_interaction(npc, TALK_MESSAGE, autonomous=True)
+            self._day_slave_talks[day_key] = self._day_slave_talks.get(day_key, 0) + 1
+            self.metrics["slave_autonomous_talks"] += 1
+            self.event_bus.emit(
+                {
+                    "type": "social.autonomous_talk",
+                    "actor_id": self.slave_state.agent_id,
+                    "target_id": npc.state.agent_id,
+                    "sim_time": interaction["sim_time"],
+                }
             )
 
     def master_tick(self) -> None:
@@ -360,18 +432,7 @@ class RuntimeLoop:
 
     def talk(self, target_id: str, message: str) -> dict[str, Any]:
         target = self.get_npc(target_id)
-        interaction = self.social.talk(self.slave_state, target, message, self.clock.iso(), self.llm)
-        interaction["secret_disclosures"] = self._evaluate_secret_disclosures(target)
-        self.memory.write_candidate(
-            self.slave_state.agent_id,
-            {
-                "sim_time": self.clock.iso(),
-                "summary": f"Talked with {target.profile['display_name']}: {message}",
-                "importance": 0.52,
-                "visibility": "private",
-                "tags": [target_id, "dialogue"],
-            },
-        )
+        interaction = self._talk_interaction(target, message)
         return {
             "ok": True,
             "tool_name": "social.talk",
@@ -382,6 +443,29 @@ class RuntimeLoop:
             "events": [interaction],
             "audit": [],
         }
+
+    def _talk_interaction(self, target: NpcAgent, message: str, autonomous: bool = False) -> dict[str, Any]:
+        """Shared talk path for manual and autonomous (run-day) dialogue.
+
+        Both callers get the same disclosure-gate evaluation, the same
+        secret.disclosed / secret.withheld events, and the same
+        trust/familiarity deltas from SocialBrainEngine.talk.
+        """
+        interaction = self.social.talk(self.slave_state, target, message, self.clock.iso(), self.llm)
+        interaction["secret_disclosures"] = self._evaluate_secret_disclosures(target)
+        if autonomous:
+            interaction["autonomous"] = True
+        self.memory.write_candidate(
+            self.slave_state.agent_id,
+            {
+                "sim_time": self.clock.iso(),
+                "summary": f"Talked with {target.profile['display_name']}: {message}",
+                "importance": 0.52,
+                "visibility": "private",
+                "tags": [target.state.agent_id, "dialogue"],
+            },
+        )
+        return interaction
 
     def _evaluate_secret_disclosures(self, target: NpcAgent) -> list[dict[str, Any]]:
         sim_time = self.clock.iso()
@@ -441,6 +525,9 @@ class RuntimeLoop:
             "master_alert_count": self.metrics["master_alerts"],
             "conflict_change_count": len(self.metrics["conflict_changes"]),
             "inventory_count": len(self.slave_state.inventory),
+            "slave_move_count": self.metrics["slave_moves"],
+            "slave_autonomous_talk_count": self.metrics["slave_autonomous_talks"],
+            "slave_place_visit_count": len(self.metrics["slave_places_visited"]),
         }
 
     def export_state(self, out_path: str | Path) -> dict[str, Any]:
@@ -468,7 +555,11 @@ class RuntimeLoop:
             "metrics": {
                 **self.metrics,
                 "npc_moves": sorted(self.metrics["npc_moves"]),
+                "slave_places_visited": sorted(self.metrics["slave_places_visited"]),
             },
+            "day_interaction_counts": dict(self._day_interaction_counts),
+            "day_slave_talks": dict(self._day_slave_talks),
+            "day_slave_bumps": {day: sorted(npc_ids) for day, npc_ids in self._day_slave_bumps.items()},
             "slave": self.slave_state.to_dict(),
             "npcs": {npc.state.agent_id: npc.state.to_dict() for npc in self.npcs},
             "relationships": list(self.social.edges.values()),
@@ -493,6 +584,10 @@ class RuntimeLoop:
         metrics = snapshot.get("metrics", {})
         self.metrics.update(metrics)
         self.metrics["npc_moves"] = set(metrics.get("npc_moves", []))
+        self.metrics["slave_places_visited"] = set(metrics.get("slave_places_visited", []))
+        self._day_interaction_counts = dict(snapshot.get("day_interaction_counts", {}))
+        self._day_slave_talks = dict(snapshot.get("day_slave_talks", {}))
+        self._day_slave_bumps = {day: set(npc_ids) for day, npc_ids in snapshot.get("day_slave_bumps", {}).items()}
         slave = snapshot.get("slave", {})
         _restore_agent_state(self.slave_state, slave)
         npc_states = snapshot.get("npcs", {})

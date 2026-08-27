@@ -14,6 +14,15 @@ is kept locally under `codex/` and is intentionally ignored.
   filtering, move/take/use actions, inventory, and persisted CLI state.
 - Social: directed relationship graph, interaction scoring, conservative
   relationship patches, disclosure gate, and deterministic rumor propagation.
+- Run-day social aliveness: ambient NPC-NPC interactions are budgeted per
+  simulated day (<= 12/day) instead of the old 12-lifetime cap, and the slave
+  follows a deterministic seeded autonomous schedule
+  (`agent_world/runtime/slave_schedule.py`: outing slots 09:00-19:00 across
+  cafe/station/library/arcade/makerspace/seawall and friends, home at night)
+  with occasional autonomous small talk (<= 2/day) that exercises the exact
+  manual talk path -- same disclosure gate, same secret.disclosed /
+  secret.withheld evaluation, same trust/familiarity deltas. Colocation with
+  the slave grants at most one familiarity bump per NPC->slave edge per day.
 - Events: trigger-honoring daily scheduler (`date`/`date_gte`/`date_lte`,
   deterministic seeded `probability_per_day`, `weather`, `place_id` visited
   during the day, `relationship_min`; one-shot templates fire at most once,
@@ -174,6 +183,19 @@ Do not commit API keys or generated `api_test_runs/` output.
   talk probe), rumors jump instantly to the 6-person cap, and only 16% of
   reflections carry evidence. Determinism re-verified at 30 days (byte-identical
   exports and memory trees).
+- Stage 8: run-days socially alive (digest recommendation 1). The lifetime
+  12-interaction cap became a per-day budget (12 ambient NPC-NPC interactions
+  per simulated day); the slave now leaves home on a deterministic seeded
+  schedule (outing slots 09:00-19:00, home at night, pure sha256 keyed on
+  seed/day -- no wall clock, no mutable RNG) and occasionally talks to
+  colocated NPCs (<= 2/day) through the exact manual talk path, so the secrets
+  ledger is consulted autonomously. 30-day seed-42 mock run: relationship
+  changes on 31 day-keys (was: day 1 only), tsumugi edge grows 8/15 to 62/26,
+  `event.rain_shelter_bond` fires twice (was: never; gate permanently closed),
+  11 autonomous `secret.withheld` events (was: 0), evidenced reflections for
+  slave/mei/tsumugi 30/30 (baseline 16%). Full suite 76 tests green; 30-day
+  rerun byte-identical; snapshot save/load continuation equals a continuous
+  run.
 
 ## Verification
 
@@ -359,4 +381,23 @@ python -m agent_world.cli --state <scratch>/latest.json export-state --out <scra
 # day-30 talk probe (one fresh state copy per ledger holder): 8/8
 # secret.withheld, "trust short by 29-49, familiarity short by 19-39"
 # full digest: docs/reports/emergent-behavior-v0.1.0-30d.md
+```
+
+Stage 8 (run-days socially alive) verified locally (`python` on Windows):
+
+```bash
+python -m unittest discover -s tests
+# Ran 76 tests - OK (65 existing + 11 in tests/test_social_aliveness.py)
+
+# Two independent clean-slate 30-day runs from the same scratch root
+# (fresh state + fresh memory tree each time; nothing written into the repo):
+python -m agent_world.cli --state <scratch>/latest.json start --config configs/system_config.default.json --mock-llm --seed 42
+python -m agent_world.cli --state <scratch>/latest.json run-days --days 30 --mock-llm --seed 42
+# days_run=30, social_interaction_count=~430 (12 ambient/day + talks;
+# was: 12 lifetime), slave_move_count=~140, slave_autonomous_talk_count=~50,
+# event_trigger_count includes event.rain_shelter_bond x2 (was: 0)
+python -m agent_world.cli --state <scratch>/latest.json export-state --out <scratch>/export.json
+# byte-identical across the two clean-slate reruns; autonomous
+# secret.withheld events during run-days (tsumugi path, no manual talk)
+# snapshot save/load 15d+15d continuation equals a continuous 30d run
 ```
